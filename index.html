@@ -61,6 +61,18 @@ label{display:block;color:var(--muted);margin-bottom:6px}.form-row{display:grid;
 @keyframes cm42WalkSide{0%{opacity:1}100%{opacity:0;translate:0 85px}}
 @media(max-width:700px){.cm4-pitch{max-width:100%}.cm4-pitch-wrap{padding:8px}.cm4-pitch-top{font-size:10px}.cm4-pitch-legend{flex-wrap:wrap;gap:6px}}
 
+
+/* CRAQUE MANAGER 5.0 */
+#cm5-auth,#cm5-end{position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#061523,#0c2940 58%,#071c2c);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.cm5-auth-card,.cm5-end-card{width:min(620px,100%);background:#10263a;border:1px solid #31506b;border-radius:18px;padding:clamp(20px,4vw,38px);box-shadow:0 22px 80px #0009;color:#f3f7fa}
+.cm5-brand{font-size:28px;font-weight:900;letter-spacing:2px;color:#f2c75c}.cm5-brand b{color:#fff}.cm5-brand small{display:block;font-size:10px;letter-spacing:4px;color:#9bb0c4;margin-top:5px}
+.cm5-auth-card h2,.cm5-end-card h1{margin:24px 0 8px}.cm5-auth-card label{display:block;margin:14px 0 6px;color:#b9cad7}.cm5-auth-card input{width:100%;padding:13px;border:1px solid #39566f;border-radius:8px;background:#081b2b;color:#fff;font-size:16px}.cm5-auth-card .actions{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}.cm5-auth-card small{display:block;margin-top:18px;color:#9aafc1;line-height:1.5}
+.cm5-career-banner{padding:8px 14px;margin:8px auto;background:#102b3e;border:1px solid #b99542;border-radius:8px;color:#f1d47b;font-weight:800;text-align:center;letter-spacing:.4px}
+.cm5-market-player{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #29435a}.cm5-market-player small{display:block;color:#a8bac9;margin-top:3px}.cm5-market-player>span:last-child{display:flex;gap:5px;flex-wrap:wrap}
+.cm5-end{overflow:auto}.cm5-end-card{width:min(900px,100%);text-align:center}.cm5-end-card h1{font-size:clamp(34px,7vw,64px);color:#f2cb61;letter-spacing:2px}.cm5-report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:24px 0}.cm5-report-grid div{background:#091c2b;border:1px solid #29455d;padding:12px;border-radius:9px;min-width:0}.cm5-report-grid small,.cm5-report-grid b{display:block}.cm5-report-grid small{color:#a9bdce;margin-bottom:6px}.cm5-report-grid b{overflow-wrap:anywhere}
+.cm5-hall{position:fixed;inset:0;z-index:100000;background:#061523ed;overflow:auto;padding:20px}.cm5-hall>div{max-width:800px;margin:25px auto;background:#10263a;padding:24px;border-radius:15px;color:#fff}
+@media(max-width:600px){.cm5-market-player{align-items:flex-start;flex-direction:column}.cm5-career-banner{font-size:12px}.cm5-auth-card .actions .btn{flex:1}}
+
 </style>
 <style>
 /* CRAQUE MANAGER 4.1 — premium matchday presentation */
@@ -604,6 +616,176 @@ renderMatch=function(){
 };
 window.CM4_VERSION='4.2.0';
 if(state){state.cm42Schema=1;save();}
+})();
+
+
+/* ================= CRAQUE MANAGER 5.0 — carreira longa, contas locais e mercado ================= */
+(function(){
+const CM5_ACCOUNT_KEY='craque_manager_accounts_v1',CM5_HALL_KEY='craque_manager_hall_of_fame_v1';
+let cm5User=null,cm5TrainerName='Treinador';
+const cm5Read=(k,def)=>{try{return JSON.parse(localStorage.getItem(k))??def}catch(e){return def}};
+const cm5Write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const cm5Hash=async value=>{if(window.crypto?.subtle){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}return btoa(unescape(encodeURIComponent(value)));};
+function cm5Gate(){
+ if(document.getElementById('cm5-auth'))return;
+ let el=document.createElement('div');el.id='cm5-auth';el.innerHTML=`<div class="cm5-auth-card"><div class="cm5-brand">CRAQUE <b>MANAGER</b><small>A JORNADA DE UM MANAGER</small></div><h2 id="cm5-auth-title">Entre na sua carreira</h2><p class="muted">Crie uma conta local ou entre para continuar sua jornada.</p><label>Usuário</label><input id="cm5-user" autocomplete="username" placeholder="Seu usuário"><label>Senha</label><input id="cm5-pass" type="password" autocomplete="current-password" placeholder="Mínimo de 6 caracteres"><div id="cm5-trainer-wrap" class="hidden"><label>Nome do treinador</label><input id="cm5-trainer" placeholder="Ex.: ROBSON" maxlength="28"></div><div class="actions"><button class="btn gold" id="cm5-login">Entrar</button><button class="btn secondary" id="cm5-register">Criar conta</button></div><p id="cm5-auth-msg" class="muted"></p><small>Esta edição salva contas e carreiras neste navegador. Não há servidor de autenticação nem sincronização em nuvem.</small></div>`;
+ document.body.appendChild(el);
+ el.querySelector('#cm5-register').onclick=()=>{el.querySelector('#cm5-auth-title').textContent='Criar nova conta';el.querySelector('#cm5-trainer-wrap').classList.remove('hidden');el.querySelector('#cm5-auth-msg').textContent='Informe usuário, senha e nome do treinador; depois clique em Criar conta.';};
+ el.querySelector('#cm5-login').onclick=()=>cm5Login(false);
+ el.querySelector('#cm5-register').onclick=()=>cm5Login(true);
+}
+async function cm5Login(register){
+ let user=document.getElementById('cm5-user').value.trim().toLowerCase(),pass=document.getElementById('cm5-pass').value,trainer=document.getElementById('cm5-trainer').value.trim();
+ let msg=document.getElementById('cm5-auth-msg'),accounts=cm5Read(CM5_ACCOUNT_KEY,{});
+ if(!/^[a-z0-9_.-]{3,24}$/.test(user)){msg.textContent='Use um usuário de 3 a 24 caracteres (letras, números, ponto, _ ou -).';return;}
+ if(pass.length<6){msg.textContent='A senha precisa ter pelo menos 6 caracteres.';return;}
+ let hash=await cm5Hash(pass);
+ if(register){
+  if(!trainer){msg.textContent='Informe o nome do treinador.';return;}
+  if(accounts[user]){msg.textContent='Este usuário já existe neste navegador.';return;}
+  accounts[user]={passwordHash:hash,trainerName:trainer.toUpperCase(),createdAt:Date.now()};cm5Write(CM5_ACCOUNT_KEY,accounts);
+ }else if(!accounts[user]||accounts[user].passwordHash!==hash){msg.textContent='Usuário ou senha incorretos.';return;}
+ cm5User=user;cm5TrainerName=accounts[user].trainerName||'Treinador';
+ let auth=document.getElementById('cm5-auth');auth.remove();
+ let saved=loadSave();
+ if(saved&&!saved.cm5Career?.ended&&confirm('Encontramos uma carreira salva. OK para continuar; Cancelar para iniciar uma nova jornada.')){state=saved;cm5EnsureCareer();showGame();cm5ShowCareerBanner();}
+ else {state=null;init();cm5ShowWelcome();}
+}
+function cm5ShowWelcome(){
+ let area=document.getElementById('continueArea');if(area)area.classList.add('hidden');
+ let setup=document.getElementById('setup');if(!setup)return;
+ let box=document.createElement('div');box.className='cm5-welcome panel';box.innerHTML=`<h2>Bem-vindo, ${escapeHtml(cm5TrainerName)}!</h2><p>Sua jornada terá exatamente <b>30 temporadas</b>. Você começará na Série D e poderá construir sua reputação até se tornar uma lenda.</p><p>Escolha um clube da Série D para iniciar sua carreira.</p>`;setup.prepend(box);
+}
+const cm5OriginalSave=save,cm5OriginalLoad=loadSave;
+save=function(){if(!state)return;try{state.cm5User=cm5User||state.cm5User||'guest';state.cm5Career=state.cm5Career||{seasonsCompleted:0,maxSeasons:30,trainerName:cm5TrainerName};localStorage.setItem(SAVE_KEY+(cm5User?'_'+cm5User:''),JSON.stringify(state));let x=document.getElementById('saveStatus');if(x)x.textContent='Salvo automaticamente • '+(cm5User||'local');}catch(e){console.error(e)}};
+loadSave=function(){try{let x=JSON.parse(localStorage.getItem(SAVE_KEY+(cm5User?'_'+cm5User:'')));if(!x&&cm5User==='guest')x=JSON.parse(localStorage.getItem(SAVE_KEY));return x&&x.version>=3?x:null}catch(e){return null}};
+function cm5EnsureCareer(){
+ if(!state)return;
+ state.cm5Career=state.cm5Career||{seasonsCompleted:0,maxSeasons:30,trainerName:state.manager?.name||cm5TrainerName,careerStartedAt:Date.now(),matches:0,wins:0,draws:0,losses:0,titles:0,promotions:0,relegations:0,playersRevealed:0,biggestSigning:0,biggestSale:0,records:[]};
+ let c=state.cm5Career;c.maxSeasons=30;c.seasonsCompleted=Math.max(0,Math.min(30,c.seasonsCompleted||0));c.trainerName=c.trainerName||cm5TrainerName;
+ state.manager=state.manager||managerDefaults(myTeam());state.manager.name=c.trainerName;state.market=state.market||{freeAgents:[],transferHistory:[],loanBook:[]};
+ state.squad.forEach((p,i)=>{p.uid=p.uid||`CM5-${state.clubId}-${p.id}`;p.age=p.age||18+(i%15);p.potential=p.potential||Math.min(96,p.overall+10);p.personality=p.personality||['Profissional','Ambicioso','Leal','Disciplinado','Reservado'][i%5];p.countryId=p.countryId||'BRA';p.contractYears=p.contractYears??2;p.marketValue=p.marketValue||Math.round(p.overall*p.overall*850);p.salary=p.salary||Math.round(p.overall*32);p.retired=!!p.retired;});
+ if(state.match)cm4EnsureMatch(state.match);
+}
+function cm5ShowCareerBanner(){
+ if(!state||document.getElementById('cm5-career-banner'))return;
+ let top=document.querySelector('.topbar')||document.querySelector('.header');
+ if(top){let b=document.createElement('div');b.id='cm5-career-banner';b.className='cm5-career-banner';top.appendChild(b);}
+ cm5UpdateBanner();
+}
+function cm5UpdateBanner(){let b=document.getElementById('cm5-career-banner');if(!b||!state)return;let c=state.cm5Career||{};b.textContent=`${c.trainerName||cm5TrainerName} — Temporada ${(c.seasonsCompleted||0)+1} de 30`;}
+function cm5Uid(){return 'CM5-P-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);}
+const cm5First=['Lucas','Gabriel','Matheus','Pedro','Enzo','Rafael','Davi','João','Caio','Bruno','André','Vitor','Samuel','Nicolas','Arthur','Thiago','Luan','Igor','Felipe','Murilo'];
+const cm5Last=['Silva','Santos','Oliveira','Souza','Costa','Pereira','Almeida','Ferreira','Rodrigues','Lima','Gomes','Ribeiro','Carvalho','Martins','Araújo','Barbosa'];
+const cm5Positions=['GOL','ZAG','ZAG','LAT','LAT','VOL','MC','MC','MEI','ATA','ATA'];
+function cm5NewPlayer(){
+ let age=16+Math.floor(Math.random()*6),roll=Math.random(),talent=roll>.985?'Futuro craque':roll>.91?'Grande talento':roll>.65?'Promessa':'Comum';
+ let base=talent==='Futuro craque'?67+Math.floor(Math.random()*9):talent==='Grande talento'?57+Math.floor(Math.random()*13):talent==='Promessa'?48+Math.floor(Math.random()*15):39+Math.floor(Math.random()*18);
+ let position=cm5Positions[Math.floor(Math.random()*cm5Positions.length)],potential=Math.min(99,base+(talent==='Futuro craque'?25:talent==='Grande talento'?20:talent==='Promessa'?16:Math.floor(Math.random()*12)));
+ return {id:cm5Uid(),uid:cm5Uid(),name:cm5First[Math.floor(Math.random()*cm5First.length)]+' '+cm5Last[Math.floor(Math.random()*cm5Last.length)],age,position,secondaryPositions:position==='ZAG'?['VOL']:position==='LAT'?['ZAG','MC']:position==='MEI'?['MC','ATA']:[],overall:base,potential,stamina:100,morale:55+Math.floor(Math.random()*30),form:50,personality:['Ambicioso','Profissional','Disciplinado','Leal','Irregular'][Math.floor(Math.random()*5)],countryId:['BRA','ARG','URU','COL','PAR','CHI'][Math.floor(Math.random()*6)],marketValue:Math.round(base*base*750),salary:Math.round(base*27),contractYears:2+Math.floor(Math.random()*3),goals:0,assists:0,starter:false,traits:talent,retired:false};
+}
+function cm5GenerateMarket(){state.market=state.market||{freeAgents:[],transferHistory:[],loanBook:[]};let target=45;if(state.market.freeAgents.length<target){let n=target-state.market.freeAgents.length;for(let i=0;i<n;i++)state.market.freeAgents.push(cm5NewPlayer());}}
+function cm5RetirementAge(p){let base=p.position==='GOL'?39:p.position==='ZAG'?37:35;return base+(p.stamina>75?2:0)+(p.overall>=78?1:0)-(p.injuryHistory||0);}
+function cm5SeasonEvolution(){
+ let c=state.cm5Career,retired=[],squad=[];state.retiredPlayers=state.retiredPlayers||[];
+ state.squad.forEach(p=>{
+  p.age=(p.age||20)+1;p.contractYears=Math.max(0,(p.contractYears??1)-1);p.stamina=100;
+  let growth=p.age<=23?Math.max(0,Math.min(2,Math.round(((p.potential||p.overall)-p.overall)*.16+(p.training||1)*.35))):p.age<=29?(p.overall<p.potential&&Math.random()<.35?1:0):p.age<=32?0:-Math.floor(Math.random()*2);
+  p.overall=clamp(p.overall+growth,25,99);
+  if(p.age>=cm5RetirementAge(p)||p.age>=42){p.retired=true;p.retiredAtSeason=state.season-1;p.careerRecord={goals:p.goals||0,assists:p.assists||0,club:myTeam().name,overall:p.overall};retired.push(p);state.retiredPlayers.push({uid:p.uid,name:p.name,age:p.age,position:p.position,overall:p.overall,goals:p.goals||0,assists:p.assists||0,retiredSeason:state.season-1,club:myTeam().name});}
+  else squad.push(p);
+ });
+ state.squad=squad;
+ if(retired.length)state.news.unshift(`${retired.length} atleta(s) anunciaram aposentadoria: ${retired.map(p=>p.name).join(', ')}.`);
+ state.market.freeAgents=(state.market.freeAgents||[]).filter(p=>{p.age=(p.age||19)+1;p.overall=clamp(p.overall+(p.age<24&&p.overall<p.potential?1:p.age>32?-1:0),25,99);if(p.age>=cm5RetirementAge(p)||p.age>=42){state.retiredPlayers.push({uid:p.uid,name:p.name,age:p.age,position:p.position,overall:p.overall,retiredSeason:state.season-1,club:'Agente livre'});return false;}return true;});
+ let generated=Array.from({length:12},()=>cm5NewPlayer());state.market.freeAgents.push(...generated);c.playersRevealed=(c.playersRevealed||0)+generated.length;
+ // Repor o elenco até 21 atletas, priorizando posições em falta.
+ while(state.squad.length<21){let p=state.market.freeAgents.shift()||cm5NewPlayer();p.clubId=state.clubId;p.contractYears=3;state.squad.push(p);}
+ // Renovação de contratos em risco: quem não renova passa a agente livre.
+ state.squad.forEach(p=>{if(p.contractYears<=0&&p.age<cm5RetirementAge(p)){if(Math.random()<.65)p.contractYears=2;else{state.market.freeAgents.push({...p,id:cm5Uid(),clubId:null,starter:false});p.contractYears=1;}}});
+ cm5GenerateMarket();state.squad.forEach(p=>{p.starter=false;});cm41BuildLineup(true);
+}
+function cm5MarketScore(p,offer){
+ let club=myTeam(),div={A:4,B:3,C:2,D:1}[state.division],quality=(club.strength||50)/100,rep=(state.manager.reputation||10)/100;
+ let wage=offer.salary/Math.max(1,p.salary||1),role=offer.role==='starter'?1:.55,ambition=p.personality==='Ambicioso'?1.15:1;
+ let score=(quality*.24+div*.22+rep*.18+Math.min(1.6,wage)*.2+role*.12+(offer.titlesChance||.3)*.04)*ambition;
+ if(p.age>=31&&div>=3)score+=.05;if(div===1&&p.age<=21)score-=.12;
+ return score;
+}
+function cm5Sign(uid,loan=false){
+ let p=state.market.freeAgents.find(x=>x.uid===uid);if(!p)return alert('Jogador indisponível.');
+ let salary=Math.max(p.salary,Math.round(p.overall*32)),fee=loan?0:Math.round(p.marketValue*.85);
+ let fit=cm5MarketScore(p,{salary,role:state.squad.filter(x=>x.starter).length<11?'starter':'rotation'});
+ if(fit<.48)return alert(`${p.name} recusou: considera que o projeto esportivo não corresponde às suas ambições.`);
+ if(state.money<fee||state.manager.transferBudget<fee)return alert('Orçamento insuficiente para concluir a operação.');
+ if(state.squad.length>=25)return alert('Elenco cheio. Libere espaço antes de contratar.');
+ state.money-=fee;state.manager.transferBudget-=fee;state.finance.transfers=(state.finance.transfers||0)+fee;
+ let signed={...p,id:cm5Uid(),uid:cm5Uid(),starter:false,clubId:state.clubId,contractYears:loan?1:3,salary,marketValue:p.marketValue,loan:!!loan};
+ state.squad.push(signed);state.market.freeAgents=state.market.freeAgents.filter(x=>x.uid!==uid);
+ state.market.transferHistory.unshift(`${signed.name} • ${loan?'empréstimo':'contratação'} • ${money(fee)}`);
+ state.cm5Career.biggestSigning=Math.max(state.cm5Career.biggestSigning||0,fee);
+ state.wages+=salary;addNews(`${signed.name} aceitou o projeto e assinou com o ${myTeam().name}.`);
+ cm41BuildLineup(true);save();renderAll();
+}
+function cm5Sell(id){
+ let p=state.squad.find(x=>String(x.id)===String(id));if(!p||p.starter)return alert('Escolha um reserva para negociar.');
+ if(state.squad.length<=18)return alert('Mantenha pelo menos 18 jogadores no elenco.');
+ let fee=Math.round((p.marketValue||p.overall*p.overall*700)*(.65+Math.random()*.6));
+ state.squad=state.squad.filter(x=>x!==p);state.money+=fee;state.revenue+=fee;state.finance.transfers=(state.finance.transfers||0)+fee;
+ state.cm5Career.biggestSale=Math.max(state.cm5Career.biggestSale||0,fee);state.market.transferHistory.unshift(`${p.name} • venda • ${money(fee)}`);
+ addNews(`${p.name} foi negociado por ${money(fee)}.`);cm41BuildLineup(true);save();renderAll();
+}
+function cm5MarketHTML(){
+ cm5GenerateMarket();let free=state.market.freeAgents.slice().sort((a,b)=>b.potential-a.potential).slice(0,18);
+ return `<div class="manager-card"><h3>Mercado de jogadores</h3><p>Caixa: <b>${money(state.money)}</b> • Verba de transferências: <b>${money(state.manager.transferBudget)}</b></p><p class="muted">A decisão considera reputação do clube, divisão, salário, prestígio do treinador, oportunidade de jogar e ambição do atleta.</p>${free.map(p=>`<div class="cm5-market-player"><span><b>${escapeHtml(p.name)}</b><small>${p.position} • ${p.age} anos • OVR ${p.overall} • Potencial ${p.potential} • ${escapeHtml(p.traits||'Jogador')}</small><small>Valor ${money(p.marketValue)} • Salário ${money(p.salary)}/mês</small></span><span><button class="btn small" onclick="cm5Sign('${p.uid}',false)">Contratar</button><button class="btn secondary small" onclick="cm5Sign('${p.uid}',true)">Empréstimo</button></span></div>`).join('')||'<p>Sem atletas disponíveis.</p>'}</div><div class="manager-card"><h3>Negociar jogadores do elenco</h3>${state.squad.filter(p=>!p.starter).map(p=>`<div class="cm5-market-player"><span><b>${escapeHtml(p.name)}</b><small>${p.position} • ${p.age} anos • OVR ${p.overall}</small></span><button class="btn danger small" onclick="cm5Sell('${p.id}')">Ouvir proposta / vender</button></div>`).join('')}</div><div class="manager-card"><h3>Movimentações recentes</h3>${state.market.transferHistory.slice(0,12).map(x=>`<p>${escapeHtml(x)}</p>`).join('')||'<p>Nenhuma operação registrada.</p>'}</div>`;
+}
+const cm5OldManagerRender=renderManager;
+renderManager=function(){cm5OldManagerRender();let el=document.getElementById('managerContent');if(el&&state.cm5Career){el.insertAdjacentHTML('beforeend',cm5MarketHTML());}};
+const cm5OldInitCareer=initCareer;
+initCareer=function(div,id){
+ if(!cm5User){cm5Gate();return;}
+ if(state?.cm5Career?.seasonsCompleted>0)return alert('Para iniciar outra jornada, encerre ou selecione a carreira salva.');
+ cm5OldInitCareer(div,id);cm5TrainerName=cm5Read(CM5_ACCOUNT_KEY,{})[cm5User]?.trainerName||cm5TrainerName;
+ state.manager.name=cm5TrainerName;state.cm5Career={seasonsCompleted:0,maxSeasons:30,trainerName:cm5TrainerName,careerStartedAt:Date.now(),matches:0,wins:0,draws:0,losses:0,titles:0,promotions:0,relegations:0,playersRevealed:0,biggestSigning:0,biggestSale:0,records:[]};state.market={freeAgents:[],transferHistory:[],loanBook:[]};cm5GenerateMarket();save();cm5ShowCareerBanner();renderAll();
+};
+const cm5OldComplete=completeMatchday;
+completeMatchday=function(){let m=state.match,before=state.history.length;cm5OldComplete();if(state&&state.history.length>before){let c=state.cm5Career,r=state.history[state.history.length-1];c.matches++;if(r.hg===r.ag)c.draws++;else if((r.home===state.clubId&&r.hg>r.ag)||(r.away===state.clubId&&r.ag>r.hg))c.wins++;else c.losses++;save();cm5UpdateBanner();}};
+const cm5OldFinish=finishSeason;
+finishSeason=function(){
+ if(!state?.cm5Career)return cm5OldFinish();
+ if(state.cm5Career.seasonsCompleted>=30)return cm5EndCareer();
+ let before=state.season,oldDiv=state.division,oldTeam=myTeam().name;
+ let oldLeague=league(),oldRank=oldDiv==='D'?((oldLeague.groups.find(g=>g.some(t=>t.id===state.clubId))||[]).slice().sort((a,b)=>b.points-a.points||(b.gf-b.ga)-(a.gf-a.ga)).findIndex(t=>t.id===state.clubId)+1):sorted(oldLeague).findIndex(t=>t.id===state.clubId)+1;
+ cm5OldFinish();
+ if(!state||state.season===before)return;
+ let c=state.cm5Career;c.seasonsCompleted++;if(oldRank===1)c.titles=(c.titles||0)+1;
+ cm5SeasonEvolution();
+ if(oldDiv!=='D'&&state.division==='D')c.relegations++;if(['D','C','B'].indexOf(oldDiv)>['D','C','B'].indexOf(state.division))c.promotions++;
+ if((state.promotionLog||[]).some(x=>x.includes(oldTeam)&&x.includes('→'))&&state.division!=='D')c.promotions++;
+ c.records.push({season:before,club:oldTeam,division:oldDiv,reputation:state.manager.reputation});
+ state.manager.name=c.trainerName;
+ if(c.seasonsCompleted>=30){cm5EndCareer();return;}
+ cm5GenerateMarket();save();cm5UpdateBanner();renderAll();
+};
+function cm5EndCareer(){
+ let c=state.cm5Career;if(c.ended)return;
+ c.ended=true;c.endedAt=Date.now();let matches=c.matches||0,points=(c.wins||0)*3+(c.draws||0);
+ let report={trainer:c.trainerName,seasons:30,clubs:[...new Set((state.manager.jobHistory||[]).map(x=>x.split(' — ')[0]).concat([myTeam().name]))],matches,wins:c.wins||0,draws:c.draws||0,losses:c.losses||0,winRate:matches?Math.round((c.wins||0)/matches*100):0,titles:c.titles||0,promotions:c.promotions||0,relegations:c.relegations||0,biggestSigning:c.biggestSigning||0,biggestSale:c.biggestSale||0,playersRevealed:c.playersRevealed||0,records:c.records||[],points,reputation:state.manager.reputation||0};
+ c.finalReport=report;let hall=cm5Read(CM5_HALL_KEY,[]);hall.push(report);cm5Write(CM5_HALL_KEY,hall);
+ save();let old=document.getElementById('cm5-end');if(old)old.remove();
+ let el=document.createElement('div');el.id='cm5-end';el.innerHTML=`<div class="cm5-end-card"><div class="cm5-brand">CRAQUE MANAGER</div><h1>FIM DE CARREIRA</h1><h2>Obrigado por fazer parte da história do futebol!</h2><h3>${escapeHtml(report.trainer)}</h3><p>30 temporadas concluídas</p><div class="cm5-report-grid">${[['Clubes comandados',report.clubs.join(', ')],['Partidas',report.matches],['Vitórias',report.wins],['Empates',report.draws],['Derrotas',report.losses],['Aproveitamento',report.winRate+'%'],['Títulos',report.titles],['Acessos',report.promotions],['Rebaixamentos',report.relegations],['Maior contratação',money(report.biggestSigning)],['Maior venda',money(report.biggestSale)],['Jogadores revelados',report.playersRevealed],['Pontuação final',report.points],['Reputação final',report.reputation+'/100']].map(x=>`<div><small>${x[0]}</small><b>${escapeHtml(String(x[1]))}</b></div>`).join('')}</div><button class="btn gold" onclick="cm5NewJourney()">Iniciar nova jornada de 30 temporadas</button><button class="btn secondary" onclick="cm5ShowHall()">Hall da Fama</button></div>`;
+ document.body.appendChild(el);renderAll();
+}
+function cm5NewJourney(){
+ if(!confirm('A carreira atual foi encerrada e arquivada. Iniciar uma nova jornada?'))return;
+ state=null;localStorage.removeItem(SAVE_KEY+(cm5User?'_'+cm5User:''));document.getElementById('cm5-end')?.remove();document.getElementById('game').classList.add('hidden');document.getElementById('setup').classList.remove('hidden');init();cm5ShowWelcome();
+}
+function cm5ShowHall(){
+ let hall=cm5Read(CM5_HALL_KEY,[]),el=document.getElementById('cm5-hall');if(el)el.remove();el=document.createElement('div');el.id='cm5-hall';el.className='cm5-hall';el.innerHTML=`<div><button class="btn secondary" onclick="document.getElementById('cm5-hall').remove()">Fechar</button><h2>HALL DA FAMA</h2>${hall.slice().reverse().map((x,i)=>`<div class="manager-card"><b>${i+1}. ${escapeHtml(x.trainer)}</b><p>${x.seasons} temporadas • ${x.matches} jogos • ${x.wins} vitórias • ${x.titles} títulos • ${x.points} pontos</p></div>`).join('')||'<p>Nenhuma carreira encerrada.</p>'}</div>`;document.body.appendChild(el);
+}
+window.cm5Sign=cm5Sign;window.cm5Sell=cm5Sell;window.cm5NewJourney=cm5NewJourney;window.cm5ShowHall=cm5ShowHall;
+const cm5OldInitV4=window.initV4;window.initV4=function(){cm5OldInitV4();cm5Gate();};
+if(state){cm5EnsureCareer();save();}
 })();
 
 })();
