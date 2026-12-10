@@ -37,7 +37,7 @@ label{display:block;color:var(--muted);margin-bottom:6px}.form-row{display:grid;
 .pitch-live{position:relative;height:190px;max-width:700px;margin:12px auto;background:repeating-linear-gradient(90deg,#176b49 0,#176b49 10%,#1b7652 10%,#1b7652 20%);border:3px solid #a8d5b5;border-radius:10px;overflow:hidden}.pitch-live:before{content:"";position:absolute;left:50%;top:0;height:100%;border-left:2px solid #bde5c8}.pitch-live:after{content:"";position:absolute;width:72px;height:72px;border:2px solid #bde5c8;border-radius:50%;left:calc(50% - 36px);top:calc(50% - 36px)}.ball{position:absolute;z-index:2;font-size:24px;left:var(--ball-x,50%);top:var(--ball-y,50%);transform:translate(-50%,-50%);transition:left .45s,top .45s;filter:drop-shadow(0 2px 2px #000)}.live-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}.live-stat{background:#142b45;padding:9px;border-radius:8px;text-align:center}.live-stat b{display:block;font-size:18px;color:var(--gold)}.player-status{font-size:11px;color:var(--muted)}.bar{height:6px;background:#30465e;border-radius:10px;overflow:hidden;margin-top:5px}.bar span{display:block;height:100%;background:var(--green)}.manager-card{background:linear-gradient(130deg,#142d49,#0e2035);border:1px solid var(--border);border-radius:12px;padding:15px;margin:10px 0}.offer{border:1px solid #45617d;border-radius:9px;padding:12px;margin:9px 0;background:#122a43}
 @media(max-width:600px){.container{padding:12px}.hero{padding:20px}.hero h1{font-size:22px}.topbar{padding:13px}.logo{font-size:19px}.score{font-size:32px}.player{align-items:flex-start}}
 
-/* CRAQUE MANAGER 4.2 */
+/* CRAQUE MANAGER 5.0 */
 .cm4-pitch{max-width:760px;margin:0 auto;transition:max-width .25s}
 .cm4-pitch-svg{width:100%;height:auto;display:block;overflow:visible}
 .cm4-player{transition:transform .72s cubic-bezier(.2,.7,.2,1)}
@@ -135,7 +135,8 @@ body{background:radial-gradient(ellipse at 50% -20%,#17385a 0,#081526 48%,#050d1
  <div id="tab-manager" class="tab-content hidden"><div id="managerContent"></div></div>
 </section>
 </main>
-<footer>CRAQUE MANAGER 4.2 • Projeto independente • Dados de participantes: temporada 2026 • Elencos e atributos: demonstrativos</footer>
+<footer>CRAQUE MANAGER 5.0 • Projeto independente • Dados de participantes: temporada 2026 • Elencos e atributos: demonstrativos</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
 const SAVE_KEY="craque_manager_v4";
@@ -507,7 +508,7 @@ window.CM4_VERSION='4.1.0';
 init=function(){window.renderClubChoices();let area=document.getElementById('continueArea');if(area)area.classList.toggle('hidden',!loadSave());};window.init=init;
 
 
-/* CRAQUE MANAGER 4.2 — movimentos individuais, uniformes, entrada e encerramento */
+/* CRAQUE MANAGER 5.0 — movimentos individuais, uniformes, entrada e encerramento */
 (function(){
 const cm42Hash=n=>{let h=0;for(let i=0;i<String(n).length;i++)h=(h*31+String(n).charCodeAt(i))>>>0;return h;};
 const cm42Color=c=>{let x=String(c||'#ffffff').replace('#','');if(x.length===3)x=x.split('').map(v=>v+v).join('');return [parseInt(x.slice(0,2),16)||255,parseInt(x.slice(2,4),16)||255,parseInt(x.slice(4,6),16)||255];};
@@ -626,39 +627,44 @@ let cm5User=null,cm5TrainerName='Treinador';
 const cm5Read=(k,def)=>{try{return JSON.parse(localStorage.getItem(k))??def}catch(e){return def}};
 const cm5Write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const cm5Hash=async value=>{if(window.crypto?.subtle){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}return btoa(unescape(encodeURIComponent(value)));};
+const sb=window.supabase?.createClient('https://mzxjplczstbzlyymdicy.supabase.co','sb_publishable_i_to36yrSdknJBmYMG-xqQ_8tJ51xwv');
+let cloudId=null, revision=null, pending=null, busy=false, allowed=false, admin=false, initialClub=null, recovery=false, loading=false, published=false;
+const $c=id=>document.getElementById(id);
+const rpc=async(name,args={})=>{const {data,error}=await sb.rpc(name,args);if(error)throw error;return data;};
+const statusText=t=>{if($c('saveStatus'))$c('saveStatus').textContent=t; if($c('cloud-status'))$c('cloud-status').textContent=t;};
+const redirect=()=>location.origin+location.pathname;
 function cm5Gate(){
- if(document.getElementById('cm5-auth'))return;
- let el=document.createElement('div');el.id='cm5-auth';el.innerHTML=`<div class="cm5-auth-card"><div class="cm5-brand">CRAQUE <b>MANAGER</b><small>A JORNADA DE UM MANAGER</small></div><h2 id="cm5-auth-title">Entre na sua carreira</h2><p class="muted">Crie uma conta local ou entre para continuar sua jornada.</p><label>Usuário</label><input id="cm5-user" autocomplete="username" placeholder="Seu usuário"><label>Senha</label><input id="cm5-pass" type="password" autocomplete="current-password" placeholder="Mínimo de 6 caracteres"><div id="cm5-trainer-wrap" class="hidden"><label>Nome do treinador</label><input id="cm5-trainer" placeholder="Ex.: ROBSON" maxlength="28"></div><div class="actions"><button class="btn gold" id="cm5-login">Entrar</button><button class="btn secondary" id="cm5-register">Criar conta</button></div><p id="cm5-auth-msg" class="muted"></p><small>Esta edição salva contas e carreiras neste navegador. Não há servidor de autenticação nem sincronização em nuvem.</small></div>`;
- document.body.appendChild(el);
- el.querySelector('#cm5-register').onclick=()=>{el.querySelector('#cm5-auth-title').textContent='Criar nova conta';el.querySelector('#cm5-trainer-wrap').classList.remove('hidden');el.querySelector('#cm5-auth-msg').textContent='Informe usuário, senha e nome do treinador; depois clique em Criar conta.';};
- el.querySelector('#cm5-login').onclick=()=>cm5Login(false);
- el.querySelector('#cm5-register').onclick=()=>cm5Login(true);
+ if($c('cm5-auth'))return;
+ let el=document.createElement('div');el.id='cm5-auth';el.innerHTML=`<div class="cm5-auth-card"><div class="cm5-brand">CRAQUE <b>MANAGER</b><small>CARREIRA ONLINE • 30 TEMPORADAS</small></div><h2>Seu caminho até a elite</h2><p>Gerencie seu clube, evolua e continue em qualquer dispositivo.</p><label>E-mail</label><input id="cm5-user" type="email" autocomplete="email"><label>Senha</label><input id="cm5-pass" type="password" autocomplete="current-password"><label>Nome do treinador (cadastro)</label><input id="cm5-trainer" maxlength="28"><div class="actions"><button class="btn gold" id="cm5-login">Entrar</button><button class="btn secondary" id="cm5-register">Criar conta</button><button class="btn secondary" id="cm5-reset">Recuperar senha</button></div><p id="cm5-auth-msg" role="status"></p></div>`;document.body.appendChild(el);
+ const action=async(mode)=>{if(loading)return;loading=true;let msg=$c('cm5-auth-msg');try{if(!sb)throw Error('Não foi possível carregar o serviço de autenticação.');let email=$c('cm5-user').value.trim(),password=$c('cm5-pass').value,display_name=$c('cm5-trainer').value.trim();let r;if(mode==='reset'){r=await sb.auth.resetPasswordForEmail(email,{redirectTo:redirect()});if(r.error)throw r.error;msg.textContent='Se a conta existir, confira seu e-mail.';return;}if(mode==='register'){if(!display_name||password.length<8)throw Error('Informe nome e senha de pelo menos 8 caracteres.');r=await sb.auth.signUp({email,password,options:{data:{display_name},emailRedirectTo:redirect()}});}else r=await sb.auth.signInWithPassword({email,password});if(r.error)throw r.error;if(r.data.session)await enterCloud(r.data.session);else msg.textContent='Confira seu e-mail para confirmar o cadastro.';}catch(e){msg.textContent=e.message||'Falha de conexão';}finally{loading=false;}};
+ $c('cm5-login').onclick=()=>action('login');$c('cm5-register').onclick=()=>action('register');$c('cm5-reset').onclick=()=>action('reset');
 }
-async function cm5Login(register){
- let user=document.getElementById('cm5-user').value.trim().toLowerCase(),pass=document.getElementById('cm5-pass').value,trainer=document.getElementById('cm5-trainer').value.trim();
- let msg=document.getElementById('cm5-auth-msg'),accounts=cm5Read(CM5_ACCOUNT_KEY,{});
- if(!/^[a-z0-9_.-]{3,24}$/.test(user)){msg.textContent='Use um usuário de 3 a 24 caracteres (letras, números, ponto, _ ou -).';return;}
- if(pass.length<6){msg.textContent='A senha precisa ter pelo menos 6 caracteres.';return;}
- let hash=await cm5Hash(pass);
- if(register){
-  if(!trainer){msg.textContent='Informe o nome do treinador.';return;}
-  if(accounts[user]){msg.textContent='Este usuário já existe neste navegador.';return;}
-  accounts[user]={passwordHash:hash,trainerName:trainer.toUpperCase(),createdAt:Date.now()};cm5Write(CM5_ACCOUNT_KEY,accounts);
- }else if(!accounts[user]||accounts[user].passwordHash!==hash){msg.textContent='Usuário ou senha incorretos.';return;}
- cm5User=user;cm5TrainerName=accounts[user].trainerName||'Treinador';
- let auth=document.getElementById('cm5-auth');auth.remove();
- let saved=loadSave();
- if(saved&&!saved.cm5Career?.ended&&confirm('Encontramos uma carreira salva. OK para continuar; Cancelar para iniciar uma nova jornada.')){state=saved;cm5EnsureCareer();showGame();cm5ShowCareerBanner();}
- else {state=null;init();cm5ShowWelcome();}
+async function enterCloud(session){
+ let a=await rpc('app_status');if(!a.allowed)throw Error(a.blocked?'Conta bloqueada.':a.maintenance_message||'Acesso indisponível.');
+ let p=await sb.from('profiles').select('display_name').eq('id',session.user.id).single();if(p.error)throw p.error;
+ let q=await sb.from('careers').select('*').eq('user_id',session.user.id).in('status',['active','ended']).order('updated_at',{ascending:false}).limit(1);if(q.error)throw q.error;
+ cm5User=session.user.id;cm5TrainerName=p.data.display_name;allowed=true;admin=a.is_admin;let row=q.data[0];cloudId=row?.id||null;revision=row?.updated_at||null;initialClub=row?.initial_club||null;published=false;
+ $c('cm5-auth')?.remove();state=row?.save_data||null;
+ if(state){cm5EnsureCareer();showGame();cm5ShowCareerBanner();if(state.cm5Career.ended){published=true;state.cm5Career.ended=false;cm5EndCareer();rpc('publish_career',{p_career_id:cloudId}).catch(e=>statusText(e.message));}}else{init();cm5ShowWelcome();}
+ cloudBar();await rpc('register_login');await pulse();
 }
+function cloudBar(){if($c('cloud-bar'))$c('cloud-bar').remove();let bar=document.createElement('div');bar.id='cloud-bar';bar.style.cssText='position:sticky;top:0;z-index:1000;background:#10263a;color:white;padding:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center';bar.innerHTML='<span id="cloud-status">Conectado à nuvem</span><button class="btn small" id="cloud-rank">Ranking mundial / Hall da Fama</button><button class="btn small" id="cloud-out">Salvar e sair</button><span id="cloud-notice"></span>';document.body.prepend(bar);$c('cloud-rank').onclick=()=>cloudRanking();$c('cloud-out').onclick=async()=>{await flushCloud();if(pending||busy){alert('Salvamento pendente. Tente novamente.');return;}await sb.auth.signOut();location.reload();};if(admin){let b=document.createElement('button');b.className='btn gold small';b.textContent='PAINEL ADMINISTRATIVO (ADM)';b.onclick=cloudAdmin;bar.appendChild(b);}}
+async function pulse(){if(!allowed||!cm5User)return;try{let a=await rpc('app_status');if(!a.allowed){allowed=false;clearInterval(timer);cm5Gate();$c('cm5-auth-msg').textContent=a.blocked?'Conta bloqueada.':a.maintenance_message;return;}if(!document.hidden)await rpc('heartbeat',{p_is_playing:!!state&&!state.cm5Career?.ended});let n=await rpc('latest_announcement');if($c('cloud-notice'))$c('cloud-notice').textContent=n?.message||'';}catch(e){statusText('Conexão indisponível');}}
+function queueCloud(){if(!allowed||!state||!cm5User)return;let c=state.cm5Career;if(!c||!state.manager)return;initialClub=initialClub||myTeam().name;cloudId=cloudId||crypto.randomUUID();pending={id:cloudId,user_id:cm5User,trainer_name:c.trainerName||cm5TrainerName,initial_club:initialClub,club_name:myTeam().name,division:state.division,season:state.season,seasons_completed:c.seasonsCompleted||0,status:c.ended?'ended':'active',matches_played:c.matches||0,save_data:JSON.parse(JSON.stringify(state))};statusText('Salvamento pendente');}
+async function flushCloud(){if(busy||!allowed||!pending)return;busy=true;let row=pending;pending=null;try{let q=revision?await sb.from('careers').update(row).eq('id',row.id).eq('updated_at',revision).select('updated_at').maybeSingle():await sb.from('careers').insert(row).select('updated_at').single();if(q.error)throw q.error;if(!q.data)throw Error('Conflito: carreira alterada em outro dispositivo. Recarregue após guardar uma cópia local.');revision=q.data.updated_at;if(row.status==='ended'){pending=null;published=true;try{await rpc('publish_career',{p_career_id:row.id});}catch(e){statusText('Carreira salva; publicação pendente: '+e.message);return;}}statusText('Salvo na nuvem • '+new Date().toLocaleTimeString('pt-BR'));}catch(e){pending=pending||row;statusText('Não sincronizado: '+e.message);}finally{busy=false;}}
+function cloudModal(title){$c('cm5-hall')?.remove();let el=document.createElement('div');el.id='cm5-hall';el.className='cm5-hall';let inner=document.createElement('div');el.append(inner);let b=document.createElement('button');b.className='btn secondary';b.textContent='Fechar';b.onclick=()=>el.remove();inner.append(b);let h=document.createElement('h2');h.textContent=title;inner.append(h);document.body.append(el);return inner;}
+function line(el,t){let p=document.createElement('p');p.textContent=t;el.append(p);}
+async function cloudRanking(){let el=cloudModal('Ranking mundial • Hall da Fama');try{let rows=await rpc('world_ranking');line(el,'Carreiras concluídas • resultados informados pelo jogo');rows.forEach((r,i)=>line(el,`${i+1}. ${r.trainer_name} — ${r.club_name} | ${r.titles} títulos • ${r.wins} vitórias • ${r.matches_played} jogos`));if(!rows.length)line(el,'Nenhuma carreira publicada.');}catch(e){line(el,e.message);}}
+async function cloudAdmin(){let el=cloudModal('Painel administrativo');try{let d=await rpc('admin_dashboard');let labels={total_users:'Usuários',new_today:'Novos hoje',new_7_days:'Novos em 7 dias',new_30_days:'Novos em 30 dias',total_logins:'Logins registrados',online_now:'Online',playing_now:'Jogando',peak_online:'Pico online',total_matches:'Partidas',total_careers:'Carreiras',active_careers:'Ativas',ended_careers:'Encerradas',archived_careers:'Arquivadas',avg_usage_minutes:'Minutos médios acumulados por usuário'};for(let [k,v] of Object.entries(d.metrics))line(el,(labels[k]||k)+': '+v);line(el,'Cadastros por dia');for(let r of d.growth||[])line(el,r.day+': '+r.users);line(el,'Clubes mais escolhidos');for(let r of d.popular_clubs||[])line(el,r.club_name+': '+r.total);line(el,'Erros recentes');for(let r of d.recent_errors||[])line(el,r.created_at+' — '+r.message);let button=(label,fn)=>{let b=document.createElement('button');b.className='btn small';b.textContent=label;b.onclick=async()=>{try{await fn();}catch(e){alert(e.message);}};el.append(b);};button('Publicar aviso',async()=>{let m=prompt('Aviso (até 1000 caracteres)');if(m){await rpc('admin_publish_announcement',{p_message:m});alert('Publicado');}});for(let enabled of [true,false])button(enabled?'Ativar manutenção':'Desativar manutenção',async()=>{if(confirm('Confirmar alteração?')){await rpc('admin_set_maintenance',{p_enabled:enabled,p_message:enabled?prompt('Mensagem')||'Jogo em manutenção.':''});alert('Atualizado');}});let offset=0;async function users(){let rows=await rpc('admin_users',{p_offset:offset});for(let u of rows){line(el,`${u.email} • ${u.display_name} • Cadastro: ${u.created_at} • Último acesso: ${u.last_login_at||'—'} • ${u.club_name||'Sem carreira'} • ${u.seasons_completed??0} temporadas • ${u.status||'—'}`);if(u.role!=='admin')button(u.is_blocked?'Desbloquear':'Bloquear',async()=>{if(confirm('Confirmar alteração de acesso?')){await rpc('admin_set_user_block',{p_user_id:u.id,p_blocked:!u.is_blocked});cloudAdmin();}});}if(rows.length===100)button('Mais usuários',async()=>{offset+=100;await users();});}await users();}catch(e){line(el,e.message);}}
+function startCloud(){cm5Gate();if(!sb){$c('cm5-auth-msg').textContent='Serviço indisponível.';return;}sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){recovery=true;setTimeout(async()=>{let pass=prompt('Nova senha (mínimo 8 caracteres)');if(pass&&pass.length>=8){let r=await sb.auth.updateUser({password:pass});alert(r.error?r.error.message:'Senha atualizada. Entre novamente.');}await sb.auth.signOut();location.href=redirect();},0);}else if(event==='SIGNED_OUT'&&cm5User){allowed=false;clearInterval(timer);cm5Gate();}});setTimeout(async()=>{try{let r=await sb.auth.getSession();if(r.error)throw r.error;if(r.data.session&&!recovery&&!cm5User&&!loading){loading=true;await enterCloud(r.data.session);}}catch(e){if($c('cm5-auth-msg'))$c('cm5-auth-msg').textContent=e.message;}finally{loading=false;}},500);setInterval(flushCloud,5000);setInterval(pulse,30000);window.addEventListener('beforeunload',e=>{if(pending||busy){e.preventDefault();e.returnValue='';}});}
 function cm5ShowWelcome(){
  let area=document.getElementById('continueArea');if(area)area.classList.add('hidden');
  let setup=document.getElementById('setup');if(!setup)return;
  let box=document.createElement('div');box.className='cm5-welcome panel';box.innerHTML=`<h2>Bem-vindo, ${escapeHtml(cm5TrainerName)}!</h2><p>Sua jornada terá exatamente <b>30 temporadas</b>. Você começará na Série D e poderá construir sua reputação até se tornar uma lenda.</p><p>Escolha um clube da Série D para iniciar sua carreira.</p>`;setup.prepend(box);
 }
 const cm5OriginalSave=save,cm5OriginalLoad=loadSave;
-save=function(){if(!state)return;try{state.cm5User=cm5User||state.cm5User||'guest';state.cm5Career=state.cm5Career||{seasonsCompleted:0,maxSeasons:30,trainerName:cm5TrainerName};localStorage.setItem(SAVE_KEY+(cm5User?'_'+cm5User:''),JSON.stringify(state));let x=document.getElementById('saveStatus');if(x)x.textContent='Salvo automaticamente • '+(cm5User||'local');}catch(e){console.error(e)}};
-loadSave=function(){try{let x=JSON.parse(localStorage.getItem(SAVE_KEY+(cm5User?'_'+cm5User:'')));if(!x&&cm5User==='guest')x=JSON.parse(localStorage.getItem(SAVE_KEY));return x&&x.version>=3?x:null}catch(e){return null}};
+save=function(){if(!state||!allowed)return;try{state.cm5User=cm5User;localStorage.setItem(SAVE_KEY+'_'+cm5User,JSON.stringify(state));if(!published)queueCloud();}catch(e){statusText('Falha no salvamento: '+e.message);}};
+loadSave=function(){return null;};
 function cm5EnsureCareer(){
  if(!state)return;
  state.cm5Career=state.cm5Career||{seasonsCompleted:0,maxSeasons:30,trainerName:state.manager?.name||cm5TrainerName,careerStartedAt:Date.now(),matches:0,wins:0,draws:0,losses:0,titles:0,promotions:0,relegations:0,playersRevealed:0,biggestSigning:0,biggestSale:0,records:[]};
@@ -743,9 +749,9 @@ const cm5OldManagerRender=renderManager;
 renderManager=function(){cm5OldManagerRender();let el=document.getElementById('managerContent');if(el&&state.cm5Career){el.insertAdjacentHTML('beforeend',cm5MarketHTML());}};
 const cm5OldInitCareer=initCareer;
 initCareer=function(div,id){
- if(!cm5User){cm5Gate();return;}
+ if(!cm5User||!allowed){cm5Gate();return;}
  if(state?.cm5Career?.seasonsCompleted>0)return alert('Para iniciar outra jornada, encerre ou selecione a carreira salva.');
- cm5OldInitCareer(div,id);cm5TrainerName=cm5Read(CM5_ACCOUNT_KEY,{})[cm5User]?.trainerName||cm5TrainerName;
+ cm5OldInitCareer(div,id);
  state.manager.name=cm5TrainerName;state.cm5Career={seasonsCompleted:0,maxSeasons:30,trainerName:cm5TrainerName,careerStartedAt:Date.now(),matches:0,wins:0,draws:0,losses:0,titles:0,promotions:0,relegations:0,playersRevealed:0,biggestSigning:0,biggestSale:0,records:[]};state.market={freeAgents:[],transferHistory:[],loanBook:[]};cm5GenerateMarket();save();cm5ShowCareerBanner();renderAll();
 };
 const cm5OldComplete=completeMatchday;
@@ -776,16 +782,16 @@ function cm5EndCareer(){
  let el=document.createElement('div');el.id='cm5-end';el.innerHTML=`<div class="cm5-end-card"><div class="cm5-brand">CRAQUE MANAGER</div><h1>FIM DE CARREIRA</h1><h2>Obrigado por fazer parte da história do futebol!</h2><h3>${escapeHtml(report.trainer)}</h3><p>30 temporadas concluídas</p><div class="cm5-report-grid">${[['Clubes comandados',report.clubs.join(', ')],['Partidas',report.matches],['Vitórias',report.wins],['Empates',report.draws],['Derrotas',report.losses],['Aproveitamento',report.winRate+'%'],['Títulos',report.titles],['Acessos',report.promotions],['Rebaixamentos',report.relegations],['Maior contratação',money(report.biggestSigning)],['Maior venda',money(report.biggestSale)],['Jogadores revelados',report.playersRevealed],['Pontuação final',report.points],['Reputação final',report.reputation+'/100']].map(x=>`<div><small>${x[0]}</small><b>${escapeHtml(String(x[1]))}</b></div>`).join('')}</div><button class="btn gold" onclick="cm5NewJourney()">Iniciar nova jornada de 30 temporadas</button><button class="btn secondary" onclick="cm5ShowHall()">Hall da Fama</button></div>`;
  document.body.appendChild(el);renderAll();
 }
-function cm5NewJourney(){
+async function cm5NewJourney(){
  if(!confirm('A carreira atual foi encerrada e arquivada. Iniciar uma nova jornada?'))return;
- state=null;localStorage.removeItem(SAVE_KEY+(cm5User?'_'+cm5User:''));document.getElementById('cm5-end')?.remove();document.getElementById('game').classList.add('hidden');document.getElementById('setup').classList.remove('hidden');init();cm5ShowWelcome();
+ await flushCloud();if(busy||pending||!published){alert('Aguarde a sincronização da carreira encerrada.');return;}cloudId=null;revision=null;initialClub=null;published=false; state=null;localStorage.removeItem(SAVE_KEY+(cm5User?'_'+cm5User:''));document.getElementById('cm5-end')?.remove();document.getElementById('game').classList.add('hidden');document.getElementById('setup').classList.remove('hidden');init();cm5ShowWelcome();
 }
 function cm5ShowHall(){
  let hall=cm5Read(CM5_HALL_KEY,[]),el=document.getElementById('cm5-hall');if(el)el.remove();el=document.createElement('div');el.id='cm5-hall';el.className='cm5-hall';el.innerHTML=`<div><button class="btn secondary" onclick="document.getElementById('cm5-hall').remove()">Fechar</button><h2>HALL DA FAMA</h2>${hall.slice().reverse().map((x,i)=>`<div class="manager-card"><b>${i+1}. ${escapeHtml(x.trainer)}</b><p>${x.seasons} temporadas • ${x.matches} jogos • ${x.wins} vitórias • ${x.titles} títulos • ${x.points} pontos</p></div>`).join('')||'<p>Nenhuma carreira encerrada.</p>'}</div>`;document.body.appendChild(el);
 }
-window.cm5Sign=cm5Sign;window.cm5Sell=cm5Sell;window.cm5NewJourney=cm5NewJourney;window.cm5ShowHall=cm5ShowHall;
-const cm5OldInitV4=window.initV4;window.initV4=function(){cm5OldInitV4();cm5Gate();};
-if(state){cm5EnsureCareer();save();}
+window.cm5Sign=cm5Sign;window.cm5Sell=cm5Sell;window.cm5NewJourney=cm5NewJourney;window.cm5ShowHall=cloudRanking;
+const cm5OldInitV4=window.initV4;window.initV4=function(){cm5OldInitV4();startCloud();};
+
 })();
 
 })();
