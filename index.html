@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Craque Manager 4.1</title>
+<title>Craque Manager 4.2</title>
 <style>
 :root{--bg:#071426;--panel:#10233c;--panel2:#172e49;--blue:#087cff;--light:#35a1ff;--gold:#e4b94f;--white:#f4f7fc;--muted:#9aacc2;--green:#24c77a;--red:#ff5d68;--border:#29415d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:14px Arial,Helvetica,sans-serif}
@@ -36,6 +36,31 @@ label{display:block;color:var(--muted);margin-bottom:6px}.form-row{display:grid;
 .pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#203954;color:#cbd9e9;font-size:11px;margin:2px}
 .pitch-live{position:relative;height:190px;max-width:700px;margin:12px auto;background:repeating-linear-gradient(90deg,#176b49 0,#176b49 10%,#1b7652 10%,#1b7652 20%);border:3px solid #a8d5b5;border-radius:10px;overflow:hidden}.pitch-live:before{content:"";position:absolute;left:50%;top:0;height:100%;border-left:2px solid #bde5c8}.pitch-live:after{content:"";position:absolute;width:72px;height:72px;border:2px solid #bde5c8;border-radius:50%;left:calc(50% - 36px);top:calc(50% - 36px)}.ball{position:absolute;z-index:2;font-size:24px;left:var(--ball-x,50%);top:var(--ball-y,50%);transform:translate(-50%,-50%);transition:left .45s,top .45s;filter:drop-shadow(0 2px 2px #000)}.live-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}.live-stat{background:#142b45;padding:9px;border-radius:8px;text-align:center}.live-stat b{display:block;font-size:18px;color:var(--gold)}.player-status{font-size:11px;color:var(--muted)}.bar{height:6px;background:#30465e;border-radius:10px;overflow:hidden;margin-top:5px}.bar span{display:block;height:100%;background:var(--green)}.manager-card{background:linear-gradient(130deg,#142d49,#0e2035);border:1px solid var(--border);border-radius:12px;padding:15px;margin:10px 0}.offer{border:1px solid #45617d;border-radius:9px;padding:12px;margin:9px 0;background:#122a43}
 @media(max-width:600px){.container{padding:12px}.hero{padding:20px}.hero h1{font-size:22px}.topbar{padding:13px}.logo{font-size:19px}.score{font-size:32px}.player{align-items:flex-start}}
+
+/* CRAQUE MANAGER 4.2 */
+.cm4-pitch{max-width:760px;margin:0 auto;transition:max-width .25s}
+.cm4-pitch-svg{width:100%;height:auto;display:block;overflow:visible}
+.cm4-player{transition:transform .72s cubic-bezier(.2,.7,.2,1)}
+.cm4-player circle{transition:fill .25s,stroke .25s}
+.cm41-ball{transform-origin:center;animation:cm42BallSpin .75s linear infinite}
+.cm4-pitch-svg.cm41-action-shot .cm41-ball,.cm4-pitch-svg.cm41-action-cross .cm41-ball{animation-duration:.22s}
+.cm4-pitch-svg.cm41-action-goal .cm41-ball{animation:cm41-goal .65s ease-in forwards}
+.cm42-ending .cm4-player{animation:cm42WalkOff 3.5s ease-in forwards}
+.cm42-entrance .cm4-player{animation:cm42Enter .8s cubic-bezier(.2,.8,.2,1) both}
+.cm42-count{animation:cm42CountPulse .9s ease-in-out infinite alternate}
+@keyframes cm42Enter{from{opacity:0;translate:0 28px}to{opacity:1;translate:0 0}}
+@keyframes cm42CountPulse{from{opacity:.72}to{opacity:1}}
+.cm42-ending .cm41-ball{opacity:0;transition:opacity .35s}
+.cm42-halftime .cm4-player{animation:cm42WalkSide 1.8s ease-in forwards}
+.cm42-halftime .cm41-ball{opacity:0}
+.cm42-tunnel{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border-radius:12px;background:linear-gradient(120deg,#102c24,#071b18);border:1px solid #4b795d;color:#e9f5eb;text-align:center}
+.cm42-tunnel strong{font-size:clamp(24px,5vw,44px);letter-spacing:2px;color:#f3d46d}
+.cm42-tunnel span{color:#bdd5c4}
+@keyframes cm42BallSpin{to{rotate:360deg}}
+@keyframes cm42WalkOff{0%{opacity:1}65%{opacity:1}100%{opacity:0;translate:0 -110px}}
+@keyframes cm42WalkSide{0%{opacity:1}100%{opacity:0;translate:0 85px}}
+@media(max-width:700px){.cm4-pitch{max-width:100%}.cm4-pitch-wrap{padding:8px}.cm4-pitch-top{font-size:10px}.cm4-pitch-legend{flex-wrap:wrap;gap:6px}}
+
 </style>
 <style>
 /* CRAQUE MANAGER 4.1 — premium matchday presentation */
@@ -61,7 +86,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#17385a 0,#081526 48%,#050d1
 
 </head>
 <body>
-<header class="topbar"><div class="logo">CRAQUE <span>MANAGER 4.1</span></div><div class="top-info" id="topInfo">⚽ Seu clube. Sua história.</div></header>
+<header class="topbar"><div class="logo">CRAQUE <span>MANAGER 4.2</span></div><div class="top-info" id="topInfo">⚽ Seu clube. Sua história.</div></header>
 <main class="container">
 <section id="setup">
  <div class="hero"><h1>SUA CARREIRA COMEÇA NA SÉRIE D.</h1><p>Construa sua reputação, conquiste vestiários e leve seu nome ao topo do futebol brasileiro.</p></div>
@@ -98,7 +123,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#17385a 0,#081526 48%,#050d1
  <div id="tab-manager" class="tab-content hidden"><div id="managerContent"></div></div>
 </section>
 </main>
-<footer>CRAQUE MANAGER 4.1 • Projeto independente • Dados de participantes: temporada 2026 • Elencos e atributos: demonstrativos</footer>
+<footer>CRAQUE MANAGER 4.2 • Projeto independente • Dados de participantes: temporada 2026 • Elencos e atributos: demonstrativos</footer>
 <script>
 "use strict";
 const SAVE_KEY="craque_manager_v4";
@@ -468,6 +493,118 @@ const cm41ProcessPromotionsOriginal=processPromotions;processPromotions=function
 const cm41FinishSeasonOriginal=finishSeason;finishSeason=function(){let oldSeason=state?.season,club=state?myTeam().name:'Clube';cm41FinishSeasonOriginal();if(state&&state.season!==oldSeason){let d=state._cm41LastDivision||state.division,rank=state._cm41LastRank||99,order=['A','B','C','D'],promoted=order.indexOf(state.division)<order.indexOf(d);delete state._cm41LastDivision;delete state._cm41LastRank;if(rank===1)cm4Flash('goal','CAMPEÃO!','Uma temporada histórica para '+club+'!');else if(promoted)cm4Flash('goal','ACESSO CONQUISTADO!',''+club+' sobe para a Série '+state.division+'!');}};window.finishSeason=finishSeason;
 window.CM4_VERSION='4.1.0';
 init=function(){window.renderClubChoices();let area=document.getElementById('continueArea');if(area)area.classList.toggle('hidden',!loadSave());};window.init=init;
+
+
+/* CRAQUE MANAGER 4.2 — movimentos individuais, uniformes, entrada e encerramento */
+(function(){
+const cm42Hash=n=>{let h=0;for(let i=0;i<String(n).length;i++)h=(h*31+String(n).charCodeAt(i))>>>0;return h;};
+const cm42Color=c=>{let x=String(c||'#ffffff').replace('#','');if(x.length===3)x=x.split('').map(v=>v+v).join('');return [parseInt(x.slice(0,2),16)||255,parseInt(x.slice(2,4),16)||255,parseInt(x.slice(4,6),16)||255];};
+const cm42Distance=(a,b)=>{let x=cm42Color(a),y=cm42Color(b);return Math.sqrt(x.reduce((v,n,i)=>v+(n-y[i])**2,0));};
+function cm42Kit(team,opponent,isHome,isKeeper){
+ let c=team?.colors||['#ffffff','#182638'],o=opponent?.colors||['#eeeeee','#222222'];
+ let primary=c[0],secondary=c[1]||'#172536';
+ let conflict=cm42Distance(primary,o[0])<105 || cm42Distance(primary,o[1])<65;
+ if(!isHome&&conflict){primary=secondary;if(cm42Distance(primary,o[0])<85||cm42Distance(primary,o[1])<65)primary='#f2f2f2';}
+ if(isKeeper){let keeper='#f0c84b';if(cm42Distance(keeper,primary)<90)keeper='#ef6b35';return {fill:keeper,stroke:'#152235',text:'#152235'};}
+ return {fill:primary,stroke:secondary,text:cm42Distance(primary,'#ffffff')>150?'#ffffff':'#101820'};
+}
+const cm42CoordinatesOriginal=cm4Coordinates;
+cm4Coordinates=function(players,side,minute){
+ let formation=side===(state.match?.home===state.clubId?'home':'away')?state.formation:'4-3-3';
+ let rows=formation==='4-4-2'?[1,4,4,2]:formation==='4-2-3-1'?[1,4,2,3,1]:formation==='3-5-2'?[1,3,5,2]:[1,4,3,3];
+ let xs=rows.length===5?[.075,.22,.39,.57,.77]:[.075,.23,.47,.76],slots=[];
+ rows.forEach((n,r)=>{for(let j=0;j<n;j++)slots.push([xs[r],(j+1)/(n+1)]);});
+ let m=state.match,ballX=(m?.ball?.x??50)/100,ballY=(m?.ball?.y??50)/100,attackDir=side==='home'?1:-1;
+ return players.slice(0,11).map((p,i)=>{
+   let [baseX,baseY]=slots[i]||[.2,.5],role=p.position||'MC';
+   let seed=cm42Hash(p.id||p.name||i),phase=(minute||0)*(.105+(seed%17)/170)+seed%37;
+   let bx=side==='home'?ballX:1-ballX,by=ballY;
+   let forward=role==='ATA'?.115:role==='MEI'||role==='ME'? .075:role==='VOL'?.025:role==='ZAG'?.008:role==='LAT'?.045:0;
+   let ballPull=role==='GOL'?.018:role==='ZAG'?.09:role==='LAT'?.17:role==='VOL'?.20:role==='MC'||role==='MEI'?.25:role==='ATA'?.19:.12;
+   let x=baseX+(bx-baseX)*ballPull+attackDir*forward*Math.sin((minute||0)*.045+seed%9);
+   let y=baseY+(by-baseY)*ballPull*.58+Math.sin(phase)*(.012+(seed%5)*.002);
+   // Largura e profundidade individuais: laterais dão amplitude, atacantes atacam espaço.
+   if(role==='LAT')y+=Math.sin(phase*.61)*.055;
+   if(role==='ATA')x+=Math.max(-.035,Math.min(.055,(bx-baseX)*.10));
+   if(role==='ZAG')x-=Math.max(0,(bx-.55))*.07;
+   if(role==='GOL'){x=.035;y=.5+(baseY-.5)*.18;}
+   // Na recomposição, os jogadores recuam de acordo com a situação e a postura.
+   if(state.style==='defense'||state.style==='counter')x-=.035;
+   if(state.style==='attack')x+=.035;
+   let driftX=Math.sin(phase*1.31)*.012,driftY=Math.cos(phase*.83)*.014;
+   let px=side==='home'?x*100:(1-x)*100;
+   if(m?.done){px=side==='home'?-7-(i%3)*2:107+(i%3)*2;y=side==='home'?Math.max(5,Math.min(95,y*100)):Math.max(5,Math.min(95,y*100));}
+   return {id:p.id,x:Math.max(-12,Math.min(112,px+(side==='home'?driftX*100:-driftX*100))),y:Math.max(4,Math.min(96,y*100+driftY*100)),number:p.number||i+1,name:p.name,rating:p.lastRating||p.rating||6.2,side,position:role};
+ });
+};
+const cm42FieldBase=cm4Field;
+cm4Field=function(m){
+ if(m?.done&&m.exitStartedAt&&Date.now()-m.exitStartedAt>3900)return `<div class="cm42-tunnel"><strong>FIM DE JOGO</strong><span>As equipes seguem para os vestiários</span></div>`;
+ let html=cm42FieldBase(m);
+ let mineSide=m.home===state.clubId?'home':'away',oppId=mineSide==='home'?m.away:m.home;
+ let ownTeam=teamById(state.clubId),oppTeam=teamById(oppId);
+ let pos=m.playerPositions||[];
+ let circles=0;
+ html=html.replace(/<circle r="17" fill="[^"]*" stroke="[^"]*" stroke-width="4"\/>/g,()=>{
+   let pl=pos[circles++]||{},isHome=pl.side==='home',team=isHome?teamById(m.home):teamById(m.away),opponent=isHome?teamById(m.away):teamById(m.home);
+   let kit=cm42Kit(team,opponent,isHome,pl.position==='GOL');
+   return `<circle r="17" fill="${kit.fill}" stroke="${kit.stroke}" stroke-width="4"/>`;
+ });
+ html=html.replace('<g class="cm4-players">',`<g class="cm4-players ${m.done?'cm42-exit':''} ${m.minute===45?'cm42-halftime-exit':''}">`);
+ // Bola vetorial tradicional: gomos pretos, painéis brancos e costuras, sem emoji.
+ html=html.replace(/<g class="cm41-ball cm4-ball"[\s\S]*?<\/g>/,`<g class="cm41-ball cm4-ball" transform="translate(${(m.ball?.x??50)*10},${(m.ball?.y??50)*6.2})" filter="url(#cm4glow41)"><circle r="13" fill="#fff" stroke="#151b23" stroke-width="1.8"/><path d="M0-7L6-3L4 5H-4L-6-3Z" fill="#111820"/><path d="M0-7L0-12M6-3L12-5M4 5L8 10M-4 5L-8 10M-6-3L-12-5" fill="none" stroke="#111820" stroke-width="2.4" stroke-linejoin="round"/><path d="M-12-5L-8-10L0-12L8-10L12-5L10 5L8 10L0 13L-8 10L-10 5Z" fill="none" stroke="#b8bec4" stroke-width=".8"/></g>`);
+ if(m&&!m.introComplete&&!m.done&&m.introTicks){html=html.replace('cm4-pitch-svg','cm4-pitch-svg cm42-entrance').replace('</svg>',`<g class="cm42-count"><rect x="350" y="250" width="300" height="120" rx="18" fill="#071426" fill-opacity=".88" stroke="#f2d36b" stroke-width="4"/><text x="500" y="300" text-anchor="middle" fill="#f2d36b" font-size="58" font-weight="900">${m.introTicks}</text><text x="500" y="335" text-anchor="middle" fill="white" font-size="18" font-weight="800">VAI COMEÇAR</text></g></svg>`);}
+ return html;
+};
+const cm42EndOriginal=cm41EndMatch;
+cm41EndMatch=function(m){
+ m.exitStartedAt=Date.now();m.exitState='walking-to-tunnel';
+ cm42EndOriginal(m);
+ eventText(m,'🚶 Os jogadores se cumprimentam, caminham lentamente em direção ao túnel e deixam o gramado.');
+ setTimeout(()=>{if(state?.match===m&&m.done){renderMatch();save();}},4100);
+};
+const cm42MinuteOriginal=minute;
+minute=function(){
+ let m=state.match;
+ if(m&&m.minute===45&&!m.done){m.halftimeExitAt=Date.now();m.exitState='interval-tunnel';}
+ cm42MinuteOriginal();
+ if(m&&m.minute===46){m.exitState='returning-second-half';eventText(m,'🔔 As equipes retornam do vestiário. O árbitro autoriza o início do segundo tempo.');}
+};
+const cm42RunTimerOriginal=runTimer;
+runTimer=function(){
+ clearInterval(timer);
+ if(!state.match||state.match.done||state.match.status==='Pausada')return;
+ let m=state.match,speed=m.speed||1;
+ if(m.minute===0&&!m.introComplete&&!m.instantMode){
+   m.introTicks=3;m.status='Entrada das equipes';
+   timer=setInterval(()=>{
+     if(!state.match||state.match!==m||m.done||m.status==='Pausada'){clearInterval(timer);return;}
+     m.introTicks--;
+     if(m.introTicks>0){eventText(m,`🏟️ As equipes entram no gramado. Início em ${m.introTicks}...`);cm4Beep('crowd');renderMatch();save();}
+     else{clearInterval(timer);m.introComplete=true;m.status='Em andamento';eventText(m,'⏱️ APITA O ÁRBITRO! A bola está rolando!');cm4Beep('whistle');cm42RunTimerOriginal();}
+   },1000/speed);
+   renderMatch();return;
+ }
+ cm42RunTimerOriginal();
+};
+const cm42StartOriginal=startMatch;
+startMatch=function(instant=false){
+ cm42StartOriginal(instant);
+ if(state.match){state.match.instantMode=!!instant;if(instant){state.match.introComplete=true;}else{state.match.introComplete=false;state.match.introTicks=3;}save();}
+};
+const cm42RenderOriginal=renderMatch;
+renderMatch=function(){
+ cm42RenderOriginal();
+ let m=state?.match,field=document.querySelector('.cm4-pitch');
+ if(field&&m){
+   if(m.done&&m.exitStartedAt&&Date.now()-m.exitStartedAt<=3900)field.classList.add('cm42-ending');
+   if(m.minute===45&&m.status==='Intervalo')field.classList.add('cm42-halftime');
+   if(m.exitState==='returning-second-half')field.classList.remove('cm42-halftime');
+ }
+};
+window.CM4_VERSION='4.2.0';
+if(state){state.cm42Schema=1;save();}
+})();
 
 })();
 
