@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CRAQUE MANAGER 5.9.3-r7 — Carreira Internacional</title>
+<title>CRAQUE MANAGER 5.9.3-r8 — Carreira Internacional</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMyNDExM2UiLz48cGF0aCBkPSJNMTAgMTBINTRWMzVRNTQgNDkgMzIgNThRMTAgNDkgMTAgMzVaIiBmaWxsPSIjMzIxYjUyIiBzdHJva2U9IiNlNGI5NGYiIHN0cm9rZS13aWR0aD0iMyIvPjx0ZXh0IHg9IjMyIiB5PSIzOSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI5MDAiIGZvbnQtc2l6ZT0iMjIiIGZpbGw9IiNmZmUxOGEiPkNNPC90ZXh0PjxwYXRoIGQ9Ik0yMyAxNUg0MSIgc3Ryb2tlPSIjZTRiOTRmIiBzdHJva2Utd2lkdGg9IjIiLz48L3N2Zz4=">
 <style>
 :root{--bg:#071426;--panel:#10233c;--panel2:#172e49;--blue:#087cff;--light:#35a1ff;--gold:#e4b94f;--white:#f4f7fc;--muted:#9aacc2;--green:#24c77a;--red:#ff5d68;--border:#29415d}
@@ -1100,6 +1100,9 @@ window.meritReject=function(i){state.manager.offers.splice(i,1);save();renderMan
 /* 5.9.3 international integration: stable foreign IDs from 5.9.2. */
 function intlCountry(id){return Object.keys(cm582Countries).find(k=>typeof id==='string'&&id.startsWith(k+'-'));}
 function intlCatalog(){return Object.entries(cm582Countries).flatMap(([country,names],ci)=>names.split('|').map((name,i)=>({id:country+'-'+i,name,uf:country,countryId:country,division:'A',strength:Math.max(54, (i===0?79:i===1?76:i===2?72:i===3?68:64-i%10)),points:0,wins:0,draws:0,losses:0,gf:0,ga:0,played:0,numericId:700000+ci*100+i})));}
+// Shared helpers for the original engine and nested international modules.
+window.intlCountry=intlCountry;
+window.intlCatalog=intlCatalog;
 const intlAll=allTeams;allTeams=function(){return intlAll().concat(intlCatalog().map(t=>cm4Identity(t)));};
 const intlSquad=makeSquad;makeSquad=function(t){return intlSquad(intlCountry(t.id)?{...t,id:intlCatalog().find(x=>x.id===t.id).numericId}:t);};
 const intlLeague=league;league=function(){let k=intlCountry(state?.clubId);if(!k)return intlLeague();let c=cm592Foreign(state.season)[k];return {division:'A',teams:c.clubs.map(t=>({...t,division:'A',wins:t.w,draws:t.d,losses:t.l,played:t.j})),rounds:[],round:0,finished:!!c.champion,stage:'Pontos corridos'};};
