@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CRAQUE MANAGER 5.9.3-r14 — Carreira Internacional</title>
+<title>CRAQUE MANAGER 5.9.3-r15 — Carreira Internacional</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMyNDExM2UiLz48cGF0aCBkPSJNMTAgMTBINTRWMzVRNTQgNDkgMzIgNThRMTAgNDkgMTAgMzVaIiBmaWxsPSIjMzIxYjUyIiBzdHJva2U9IiNlNGI5NGYiIHN0cm9rZS13aWR0aD0iMyIvPjx0ZXh0IHg9IjMyIiB5PSIzOSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI5MDAiIGZvbnQtc2l6ZT0iMjIiIGZpbGw9IiNmZmUxOGEiPkNNPC90ZXh0PjxwYXRoIGQ9Ik0yMyAxNUg0MSIgc3Ryb2tlPSIjZTRiOTRmIiBzdHJva2Utd2lkdGg9IjIiLz48L3N2Zz4=">
 <style>
 :root{--bg:#071426;--panel:#10233c;--panel2:#172e49;--blue:#087cff;--light:#35a1ff;--gold:#e4b94f;--white:#f4f7fc;--muted:#9aacc2;--green:#24c77a;--red:#ff5d68;--border:#29415d}
@@ -148,6 +148,7 @@ body{background:radial-gradient(ellipse at top,#342054,#160D29 55%,#10091e)!impo
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const SAVE_KEY="craque_manager_v4";
 const DATA_YEAR=2026;
 const DATA={
@@ -439,7 +440,7 @@ function cm41RenderTactics(){
   el.insertAdjacentHTML('beforeend',`<section class="manager-card cm-med"><h3>Banco de reservas disponíveis (${bench.length})</h3><div class="cm-med-grid">${bench.map(p=>`<div class="cm-med-item">${escapeHtml(p.name)} • ${escapeHtml(p.position)} • ${p.overall} OVR</div>`).join('')||'Nenhum reserva disponível.'}</div><h3>Departamento médico e disciplinar • ${unavailable.length} indisponíveis</h3><p class="muted">Fora da escalação e do banco até a liberação. Lesões e suspensões são acompanhadas separadamente.</p><div class="cm-med-grid">${unavailable.map(p=>{let i=p.injury;if(i)i.totalDays=Math.max(i.days,i.totalDays||i.days);let progress=i?Math.max(0,Math.min(100,Math.round(100*(1-i.days/i.totalDays)))):0;return `<article class="cm-med-item ${i?'cm-med-injury':'cm-med-ban'}"><b>${i?'✚':'⛔'} ${escapeHtml(p.name)}</b><small>${escapeHtml(p.position)} • ${p.overall} OVR</small>${i?`<p>${escapeHtml(i.diagnosis||'Lesão '+i.type)} • ${escapeHtml(i.type)}<br>Previsão: ${i.days} dias</p><div class="cm-med-track"><i style="width:${progress}%"></i></div><small>Recuperação: ${progress}%</small>`:''}${p.suspended>0?`<p>Suspensão: ${p.suspended} jogo(s)</p>`:''}</article>`}).join('')||'<p class="good">Todos os atletas liberados.</p>'}</div></section>`);
 
 }
-function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
 function cm41ChangeFormation(){let f=document.getElementById('formation')?.value;if(!FORM[f])return;state.formation=f;cm41BuildLineup(true);save();renderTactics();renderSquad();}
 function cm41ToggleStarter(id){let p=cm41Player(id);if(!p)return;if(p.starter){let slot=state.lineup.indexOf(p.id);if(slot>=0)state.lineup[slot]=null;cm41SyncStarters();}else{let slot=cm41Roles().findIndex((r,i)=>!state.lineup[i]&&cm41Eligible(p,r));if(slot<0)return alert('Não há vaga compatível para este jogador na formação atual.');state.lineup[slot]=p.id;cm41SyncStarters();}save();renderSquad();renderTactics();}
 // A versão anterior usava apenas o indicador starter; agora a escalação é uma lista ordenada por posição.
