@@ -5301,11 +5301,11 @@ const cc=t=>t.country||'BR';
 const avg11=t=>{const x=t.players.map(p=>p.o).sort((a,b)=>b-a).slice(0,11);return x.reduce((a,b)=>a+b,0)/x.length};
 function all(){return [...(S.teams||[]),...Object.values(S.world100?.countries||{}).flatMap(c=>c.clubs||[])]}
 function lineup(t){const want=[['GOL',1],['LAT',2],['ZAG',2],['VOL',1],['MC',1],['MEI',1],['ATA',3]],ord=t.players.slice().sort((a,b)=>b.o-a.o),pick=new Set();for(const [pos,q] of want)ord.filter(p=>p.pos===pos).slice(0,q).forEach(p=>pick.add(p));for(const p of ord){if(pick.size>=11)break;if(p.pos!=='GOL')pick.add(p)}t.players.forEach(p=>p.start=pick.has(p))}
-function apply(){if(typeof S==='undefined'||!S||S.str26||S.year!==2026)return false;const list=all();if(!list.length)return false;
+function apply(force){if(typeof S==='undefined'||!S||S.str26||(!force&&S.year!==2026))return false;const list=all();if(!list.length)return false;
  const old=new Map(list.map(t=>[t,avg11(t)]));
  /* posição de cada clube dentro do seu país, para a faixa */
  const by={};for(const t of list)if(BAND[cc(t)]&&!table[cc(t)+':'+t.name])(by[cc(t)]??={})[t.name]=old.get(t);
- const target=t=>{const k=cc(t),x=table[k+':'+t.name];if(x)return x;if(k==='BR')return t.div==='B'?Math.round(old.get(t))-4:null;const b=BAND[k];if(!b)return null;const names=Object.keys(by[k]).sort((a,c)=>by[k][a]-by[k][c]||a.localeCompare(c)),r=names.indexOf(t.name)/Math.max(1,names.length-1);return Math.round(b[0]+r*(b[1]-b[0]))};
+ const target=t=>{const k=cc(t),x=table[k+':'+t.name];if(x&&!(k==='BR'&&t.div&&t.div!=='A'))return x;if(k==='BR')return t.div==='B'?Math.round(old.get(t))-4:null;const b=BAND[k];if(!b)return null;const names=Object.keys(by[k]).sort((a,c)=>by[k][a]-by[k][c]||a.localeCompare(c)),r=names.indexOf(t.name)/Math.max(1,names.length-1);return Math.round(b[0]+r*(b[1]-b[0]))};
  const me=S.club;
  /* jogador que aparecia em dois clubes: fica só no atual */
  const OLD={'Atalanta':'Lookman','Bayer Leverkusen':'Grimaldo,Hincapié','Lille':'Jonathan David','Juventus':'Jonathan David','Feyenoord':'Hancko','RB Leipzig':'Openda','AZ Alkmaar':'Koopmeiners','Borussia Dortmund':'Adeyemi','Bayern de Munique':'Goretzka'};
@@ -5313,14 +5313,14 @@ function apply(){if(typeof S==='undefined'||!S||S.str26||S.year!==2026)return fa
  for(const t of list){const l=(OLD[t.name]||'').split(',');if(t.id===me||!OLD[t.name])continue;for(const p of t.players)if(p.real&&l.includes(p.name)){const h=[...t.name+p.name].reduce((a,c)=>(a*31+c.charCodeAt(0))%9973,7);p.name=A[h%A.length]+' '+Z[(h*7)%Z.length];p.real=false;p.age=19+h%9;delete p.look23}}
  for(const t of list){if(t.id===me)continue;const goal=target(t);if(goal==null)continue;const was=old.get(t),ord=t.players.slice().sort((a,b)=>b.o-a.o);
   const n=ord.length;
-  t.players.forEach(p=>{if(p.generated864)return;const rank=ord.indexOf(p),s=rating(p,t);let o;
+  t.players.forEach(p=>{if(p.generated864)return;const rank=ord.indexOf(p),s=rating(p,t)-(rating(p,t)&&S.year>2026&&p.age>31?Math.min(S.year-2026,p.age-31):0);let o;
    if(s)o=s;else{const h=[...p.name].reduce((a,c)=>(a*31+c.charCodeAt(0))%9973,7);o=goal+(rank<5?1:rank<11?-1:rank<17?-4:-7)+h%3-1;if(p.age<=19)o-=2;else if(p.age>=36)o-=1;o=Math.min(o,goal+2,p.real?82:79)}
    o=Math.max(45,Math.min(93,Math.round(o)));p.o=o;p.potential=Math.min(95,Math.max(o,o+(p.age<=19?9:p.age<=21?7:p.age<=23?4:p.age<=25?2:0)));
    try{const v=marketValueRC4(p);if(v)p.price=v}catch(e){}});
   if(typeof t.power==='number')t.power=Math.round(t.power+avg11(t)-was);
   lineup(t)}
  S.str26=true;return true}
-window.cmStr26=apply;
+window.cmStr26=apply;window.cmStar26=rating;
 const start0=window.start;
 if(start0)window.start=function(){const out=start0.apply(this,arguments);try{if(apply()){save();render()}}catch(e){console.error('forcas26',e)}return out};
 let q=false;new MutationObserver(()=>{if(!q){q=true;setTimeout(()=>{q=false;try{if(S&&!S.str26&&S.year===2026&&S.ageW26&&document.querySelector('#app section')&&(typeof L==='undefined'||!L)&&apply()){save();render()}}catch(e){console.error(e)}},1500)}}).observe(document.body,{childList:true,subtree:true});
@@ -5818,6 +5818,34 @@ setInterval(()=>{try{
  if(['fx29','dir29','vest30','share29','board897','mt31','dw35','rc5Negotiation'].some(x=>document.getElementById(x))){calm=0;return}
  if(++calm<5)return;calm=0;const seen=S.draw35??=[],q=draws().find(x=>!seen.includes(x.key));if(q){seen.push(q.key);if(seen.length>24)seen.shift();save();show(q)}
 }catch(e){console.error('tr35',e)}},400);
+})();
+</script>
+<script id="ovr27js">
+/* over e valor de carreiras em andamento: mesmo padrão das carreiras novas, com teto por divisão */
+(()=>{
+const TETO={B:75,C:72,D:66};
+function fix(nova){if(typeof S==='undefined'||!S||!S.teams||S.ovr27===S.year||(typeof L!=='undefined'&&L))return false;
+ if(S.year===2026&&!S.ageW26)return false;
+ const primeira=S.ovr27==null;
+ if(primeira&&!S.str26)window.cmStr26?.(true);
+ const bak=primeira?{}:null;
+ const br=[...S.teams,...(S.regional890?.extras||[])].filter(t=>!t.country||t.country==='BR');
+ for(const t of br){let teto=TETO[t.div]||(t.div?null:66);if(!teto)continue;if(!primeira)teto+=6;const meu=t.id===S.club;if(meu&&!primeira)continue;
+  let soma=0,n=0;
+  for(const p of t.players){if(!(p.o>teto))continue;
+   if(meu&&p.real&&(window.cmStar26?.(p,t)||0)>=80)continue; /* craque real contratado por você continua craque */
+   if(bak)bak[p.id]=p.o;const antes=p.o;p.o=teto-3+Math.min(3,Math.floor((p.o-teto)/4));soma+=antes-p.o;n++;
+   if(p.potential>teto+8)p.potential=Math.max(p.o,teto+8)}
+  if(n&&typeof t.power==='number')t.power=Math.round(t.power-soma/Math.max(11,t.players.length))}
+ const todos=[...S.teams,...(S.regional890?.extras||[]),...Object.values(S.world100?.countries||{}).flatMap(c=>c.clubs||[])];
+ for(const t of todos)for(const p of t.players)try{const v=marketValueRC4(p);if(v)p.price=v}catch(e){}
+ if(bak&&!nova)S.ovr27bak=bak;
+ S.ovr27=S.year;return true}
+window.cmOvr27=fix;
+const run=nova=>{try{if(fix(nova)){save();render()}}catch(e){console.error('ovr27',e)}};
+const start0=window.start;
+if(start0)window.start=function(){const out=start0.apply(this,arguments);run(true);return out};
+let q=false;new MutationObserver(()=>{if(!q){q=true;setTimeout(()=>{q=false;if(typeof S!=='undefined'&&S&&S.ovr27!==S.year&&document.querySelector('#app section'))run()},900)}}).observe(document.getElementById('app'),{childList:true,subtree:true});
 })();
 </script>
 </body></html>
