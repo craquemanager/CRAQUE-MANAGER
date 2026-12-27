@@ -2404,6 +2404,16 @@ sec.querySelector('#continentalOpen').after(heading,domestic);return result;};
   const p=document.createElement('p');p.textContent=message+' Sua carreira não foi apagada. Reabra o jogo no mesmo navegador para recuperar a partida.';
   const b=document.createElement('button');b.textContent='Reabrir jogo';b.onclick=()=>location.reload();box.append(title,p,b);panel.append(box);document.body.append(panel);
  }
+ function saida(erro){
+  const box=document.querySelector('#rc3Block section');if(!box||box.querySelector('.rc3Sair'))return;
+  const b=document.createElement('button');b.className='rc3Sair';b.textContent='Anular só esta partida e continuar';
+  b.style.cssText='display:block;margin:12px auto 0';
+  b.onclick=()=>{if(!confirm('A partida salva pela metade será anulada e você vai jogá-la de novo. Sua carreira continua como estava antes do jogo. Continuar?'))return;
+   for(const name of ['localStorage','sessionStorage'])try{getStore(name)?.removeItem(journalKey)}catch(e){}
+   location.reload()};
+  const d=document.createElement('small');d.style.cssText='display:block;margin-top:10px;opacity:.6';d.textContent='Código: '+String(erro?.message||erro).slice(0,90);
+  box.append(b,d);
+ }
  function seed(){
   try{return crypto.getRandomValues(new Uint32Array(1))[0]||1}catch(e){return (Math.floor(Math.random()*4294967296)>>>0)||1}
  }
@@ -2454,7 +2464,7 @@ sec.querySelector('#continentalOpen').after(heading,domestic);return result;};
  window.cmRc3Resume=function(){
   if(!S||L||restoring)return false;
   const journal=read(),j=journal.value;
-  if(!j){if(journal.bad){fail('Registro de partida ilegível.');return true}return false}
+  if(!j){if(journal.bad){fail('Registro de partida ilegível.');saida(Error('Registro ilegível'));return true}return false}
   if(j.anchor.career!==careerId()){remove(j.id);return false}
   try{
    if(committed(j)){remove(j.id);return false}
@@ -2467,7 +2477,7 @@ sec.querySelector('#continentalOpen').after(heading,domestic);return result;};
    liveRender();if(!blocked&&L.min<90)timer=setInterval(liveTick,778);
    if(!blocked&&L.min===90&&L.rc3Shootout&&!L.pen881)setTimeout(()=>{if(L&&!blocked&&!busy881)start881()},0);
    return true;
-  }catch(e){console.error('RC3 recuperação',e);fail('Não foi possível recuperar o confronto salvo com segurança.');return true}
+  }catch(e){console.error('RC3 recuperação',e);fail('Não foi possível recuperar o confronto salvo com segurança.');saida(e);return true}
   finally{restoring=false}
  };
  const baseRender=liveRender;
@@ -5015,7 +5025,7 @@ function cmPresident23(t){const b=t.board870;if(!b||!b.form||b.form.length<3)ret
 <script>
 /* etapa 11: avatares. Jogadores reais conhecidos têm aparência própria; os demais, combinações variadas. Tudo pode ser ajustado na carta. */
 (()=>{
-const LOOKS='Rossi@Flamengo=2bc3;Emerson Royal=4ap2;Léo Ortiz=2bc1;Léo Pereira@Flamengo=2dm1;Alex Sandro@Flamengo=4ap2;Erick Pulgar=3bp1;Jorginho@Flamengo=2cc1;Arrascaeta=2cm1;Pedro@Flamengo=2dc1;Samuel Lino=4ep1;Gonzalo Plata=5ep0;Danilo@Flamengo=4ap3;Lucas Paquetá=3em1;Bruno Henrique@Flamengo=5ap2;Ayrton Lucas=3bp1;Saúl=2dm1;Luiz Araújo=3bp1;Varela@Flamengo=2bc1;Gustavo Gómez=3ap3;Piquerez=2bc1;Vitor Roque=4ep0;Flaco López=2bm1;Andreas Pereira=2dm1;Marlon Freitas=5ap2;Felipe Anderson=4bp2;Jhon Arias=5bp2;Paulinho@Palmeiras=4ep1;Carlos Miguel=5ap2;Marcelo Lomba=2ac1;Murilo@Palmeiras=3bp1;Cássio=2bm3;Gerson@Cruzeiro=5ap2;Matheus Pereira@Cruzeiro=3dp3;Kaio Jorge=3ep1;Fabrício Bruno=5ap1;Fagner@Cruzeiro=2ac1;William@Cruzeiro=3bp1;Hugo Souza=5ep1;Memphis Depay=5ap3;Yuri Alberto=4ep1;Garro=2bc3;Breno Bidon=2em0;Carrillo@Corinthians=5ep1;Lingard=4ap2;André Ramalho=3bp3;Raniele=5ap1;Gabriel Paulista=4ap3;Matheuzinho@Corinthians=4bp1;Calleri=2cc3;Lucas Moura=3ap2;Luciano@São Paulo=4ap2;Arboleda=6ap2;Rafael@São Paulo=2bc3;Rafael Tolói=2bm3;Cédric=2dc1;Neymar=3dm2;Philippe Coutinho=3bp1;Gabriel Barbosa=3dp3;Willian Arão=4ap3;Rony@Santos=5ap1;Luan Peres=2bm3;Lucas Veríssimo=3bc1;Fábio@Fluminense=2ac1;Thiago Silva=5ap2;Ganso=2bm1;Hulk=3ap2;John Kennedy=5ep1;Soteldo=3dp2;Samuel Xavier=4ap2;Guilherme Arana=2dm1;Everson=4ap1;Gustavo Scarpa=2em1;Bernard@Atlético Mineiro=2dc0;Dudu@Atlético Mineiro=4bp2;Júnior Alonso@Atlético Mineiro=3bp3;Renan Lodi=2dm0;Reinier=2dm0;Léo Jardim=2bc1;Tchê Tchê=4ap3;Alan Patrick=3bp2;Borré=3im3;Rochet=2bm3;Everton Ribeiro=3bp3;Willian José=4ap3;Arthur Melo=2bc1;Villasanti=3bp1;Braithwaite=5ap1;Alex Telles=2dc1;Lionel Messi=2cm3;Luis Suárez=2cc1;Rodrigo De Paul=2dm3;Son Heung-min=2cp0;Cristiano Ronaldo=3dc0;Karim Benzema=3ap3;Sadio Mané=6ap1;Kanté=6ap1;Aleksandar Mitrović=2bc3;Riyad Mahrez=3bp2;Rúben Neves=2cm1;João Félix=2dc1;Di María=2bc2;James Rodríguez=2cm1;Haaland=1jo0;Mbappé=5ap0;Vinícius Júnior=5ep2;Rodrygo=4ep1;Bellingham=4ap1;Courtois=1dm1;Rüdiger=6ap3;Militão=4bp2;Valverde=2dm1;Camavinga=6gp0;Tchouaméni=5ap2;Alexander-Arnold=4ap2;Endrick=4bp0;Arda Güler=2ic0;Carvajal=2cc3;Alaba=4ap2;Huijsen=2dc0;Carreras=2cm1;Mastantuono=2em0;Brahim Díaz=3ep1;Lamine Yamal=4ep0;Pedri=2cc1;Gavi=2im0;Robert Lewandowski=2cc1;Raphinha=3em2;Koundé=5hp2;Ronald Araújo=4ap2;Cubarsí=2cc0;De Jong@Barcelona=1co0;Ter Stegen=1do1;Dani Olmo=2cm1;Ferran Torres=2cc1;Balde=6ep0;Fermín López=2em0;Rashford=5ap3;Joan García=2cc1;Griezmann=1jl1;Julián Álvarez=2cm1;Oblak=2bm3;Koke=2bc1;Giuliano Simeone=2em0;Rodri=2cc1;Foden=1bl0;Doku=6ap1;De Bruyne=1co1;Bernardo Silva=2cc1;Rúben Dias=3cc3;Gvardiol=2cm1;Donnarumma=2cc3;Cherki=4ep2;Savinho=3ep0;Marmoush=3ep2;Mohamed Salah=4nc3;Van Dijk=4jp3;Alisson@Liverpool=2bm3;Isak@Liverpool=4ep1;Wirtz@Liverpool=1cm0;Mac Allister=1br1;Szoboszlai=2dm1;Gravenberch=5ep2;Konaté=6ap2;Ekitiké@Liverpool=5hp1;Frimpong=5gp0;Saka@Arsenal=5ep1;Saliba=5ap1;Ødegaard=1cl0;Declan Rice=1bm1;Gabriel Magalhães=4ap2;Martinelli@Arsenal=2dc1;Gabriel Jesus=4bp1;Gyökeres=1bm3;Eze=5gp2;Timber@Arsenal=5ep1;David Raya=2bc3;Havertz=1cm0;Merino=2cc1;Zubimendi=2cm1;Cole Palmer=1bm0;Enzo Fernández=2cm1;Caicedo=5ap1;Estêvão=4ep0;João Pedro@Chelsea=4ep1;Cucurella=1nm1;Reece James=4ap1;Pedro Neto=2im1;Bruno Fernandes=2cc1;Matheus Cunha@Manchester United=2ic2;Mbeumo=5ep2;Šeško@Manchester United=1cm0;Casemiro=4ap2;Maguire=1bc1;Amad Diallo=5ep1;Dalot=2cc1;Mainoo=5ep0;Richarlison=4ap2;Kane@Bayern de Munique=1cl1;Musiala=4ec1;Olise=4ep1;Luis Díaz=4ep2;Kimmich=1cm0;Neuer=1bl1;Davies@Bayern de Munique=6ep0;Upamecano=6ap2;Guirassy=6ap2;Ousmane Dembélé=5ap2;Khvicha Kvaratskhelia=2im3;Vitinha@Paris Saint-Germain=2dc1;João Neves=2ic0;Achraf Hakimi=4ep2;Marquinhos=3cc1;Désiré Doué=5ep0;Barcola=5ep0;Nuno Mendes=5ep1;Fabián Ruiz=2dc3;Lautaro Martínez=2dc1;Barella=2cc3;Bastoni=2cm1;Marcus Thuram=6ap2;Leão@Milan=5gp1;Modrić=2il1;Pulisic=2cm0;Maignan=6ap1;Adrien Rabiot=1ic1;Yildiz=2im0;Vlahović=2bc1;Dybala=2cc1;McTominay=1dm1;Lukaku=6ap3;Osimhen=6kp2;Çalhanoğlu=2cc1';
+const LOOKS='Rossi@Flamengo=2bc3;Emerson Royal=4ap2;Léo Ortiz=2bc1;Léo Pereira@Flamengo=2dm1;Alex Sandro@Flamengo=4ap2;Erick Pulgar=3bp1;Jorginho@Flamengo=2cc1;Arrascaeta=2cm1;Pedro@Flamengo=2dc1;Samuel Lino=4ep1;Gonzalo Plata=5ep0;Danilo@Flamengo=4ap3;Lucas Paquetá=3em1;Bruno Henrique@Flamengo=5ap2;Ayrton Lucas=3bp1;Saúl=2dm1;Luiz Araújo=3bp1;Varela@Flamengo=2bc1;Gustavo Gómez=3ap3;Piquerez=2bc1;Vitor Roque=4ep0;Flaco López=2bm1;Andreas Pereira=2dm1;Marlon Freitas=5ap2;Felipe Anderson=4bp2;Jhon Arias=5bp2;Paulinho@Palmeiras=4ep1;Carlos Miguel=5ap2;Marcelo Lomba=2ac1;Murilo@Palmeiras=3bp1;Cássio=2bm3;Gerson@Cruzeiro=5ap2;Matheus Pereira@Cruzeiro=3dp3;Kaio Jorge=3ep1;Fabrício Bruno=5ap1;Fagner@Cruzeiro=2ac1;William@Cruzeiro=3bp1;Hugo Souza=5ep1;Memphis Depay=5ap3;Yuri Alberto=4ep1;Garro=2bc3;Breno Bidon=2em0;Carrillo@Corinthians=5ep1;Lingard=4ap2;André Ramalho=3bp3;Raniele=5ap1;Gabriel Paulista=4ap3;Matheuzinho@Corinthians=4bp1;Calleri=2cc3;Lucas Moura=3ap2;Luciano@São Paulo=4ap2;Arboleda=6ap2;Rafael@São Paulo=2bc3;Rafael Tolói=2bm3;Cédric=2dc1;Neymar=3dm2;Philippe Coutinho=3bp1;Gabriel Barbosa=3dp3;Willian Arão=4ap3;Rony@Santos=5ap1;Luan Peres=2bm3;Lucas Veríssimo=3bc1;Fábio@Fluminense=2ac1;Thiago Silva=5ap2;Ganso=2bm1;Hulk=3ap2;John Kennedy=5ep1;Soteldo=3dp2;Samuel Xavier=4ap2;Guilherme Arana=2dm1;Everson=4ap1;Gustavo Scarpa=2em1;Bernard@Atlético Mineiro=2dc0;Dudu@Atlético Mineiro=4bp2;Júnior Alonso@Atlético Mineiro=3bp3;Renan Lodi=2dm0;Reinier=2dm0;Léo Jardim=2bc1;Tchê Tchê=4ap3;Alan Patrick=3bp2;Borré=3im3;Rochet=2bm3;Everton Ribeiro=3bp3;Willian José=4ap3;Arthur Melo=2bc1;Villasanti=3bp1;Braithwaite=5ap1;Alex Telles=2dc1;Lionel Messi=2cm3;Luis Suárez=2cc1;Rodrigo De Paul=2dm3;Son Heung-min=2cp0;Cristiano Ronaldo=3dc0;Karim Benzema=3ap3;Sadio Mané=6ap1;Kanté=6ap1;Aleksandar Mitrović=2bc3;Riyad Mahrez=3bp2;Rúben Neves=2cm1;João Félix=2dc1;Di María=2bc2;James Rodríguez=2cm1;Haaland=1jo0;Mbappé=5ap0;Vinícius Júnior=5ep2;Rodrygo=4ep1;Bellingham=4ap1;Courtois=1dm1;Rüdiger=6ap3;Militão=4bp2;Valverde=2dm1;Camavinga=6gp0;Tchouaméni=5ap2;Alexander-Arnold=4ap2;Endrick=4bp0;Yan Diomandé=5bp0;Arda Güler=2ic0;Carvajal=2cc3;Alaba=4ap2;Huijsen=2dc0;Carreras=2cm1;Mastantuono=2em0;Brahim Díaz=3ep1;Lamine Yamal=4ep0;Pedri=2cc1;Gavi=2im0;Robert Lewandowski=2cc1;Raphinha=3em2;Koundé=5hp2;Ronald Araújo=4ap2;Cubarsí=2cc0;De Jong@Barcelona=1co0;Ter Stegen=1do1;Dani Olmo=2cm1;Ferran Torres=2cc1;Balde=6ep0;Fermín López=2em0;Rashford=5ap3;Joan García=2cc1;Griezmann=1jl1;Julián Álvarez=2cm1;Oblak=2bm3;Koke=2bc1;Giuliano Simeone=2em0;Rodri=2cc1;Foden=1bl0;Doku=6ap1;De Bruyne=1co1;Bernardo Silva=2cc1;Rúben Dias=3cc3;Gvardiol=2cm1;Donnarumma=2cc3;Cherki=4ep2;Savinho=3ep0;Marmoush=3ep2;Mohamed Salah=4nc3;Van Dijk=4jp3;Alisson@Liverpool=2bm3;Isak@Liverpool=4ep1;Wirtz@Liverpool=1cm0;Mac Allister=1br1;Szoboszlai=2dm1;Gravenberch=5ep2;Konaté=6ap2;Ekitiké@Liverpool=5hp1;Frimpong=5gp0;Saka@Arsenal=5ep1;Saliba=5ap1;Ødegaard=1cl0;Declan Rice=1bm1;Gabriel Magalhães=4ap2;Martinelli@Arsenal=2dc1;Gabriel Jesus=4bp1;Gyökeres=1bm3;Eze=5gp2;Timber@Arsenal=5ep1;David Raya=2bc3;Havertz=1cm0;Merino=2cc1;Zubimendi=2cm1;Cole Palmer=1bm0;Enzo Fernández=2cm1;Caicedo=5ap1;Estêvão=4ep0;João Pedro@Chelsea=4ep1;Cucurella=1nm1;Reece James=4ap1;Pedro Neto=2im1;Bruno Fernandes=2cc1;Matheus Cunha@Manchester United=2ic2;Mbeumo=5ep2;Šeško@Manchester United=1cm0;Casemiro=4ap2;Maguire=1bc1;Amad Diallo=5ep1;Dalot=2cc1;Mainoo=5ep0;Richarlison=4ap2;Kane@Bayern de Munique=1cl1;Musiala=4ec1;Olise=4ep1;Luis Díaz=4ep2;Kimmich=1cm0;Neuer=1bl1;Davies@Bayern de Munique=6ep0;Upamecano=6ap2;Guirassy=6ap2;Ousmane Dembélé=5ap2;Khvicha Kvaratskhelia=2im3;Vitinha@Paris Saint-Germain=2dc1;João Neves=2ic0;Achraf Hakimi=4ep2;Marquinhos=3cc1;Désiré Doué=5ep0;Barcola=5ep0;Nuno Mendes=5ep1;Fabián Ruiz=2dc3;Lautaro Martínez=2dc1;Barella=2cc3;Bastoni=2cm1;Marcus Thuram=6ap2;Leão@Milan=5gp1;Modrić=2il1;Pulisic=2cm0;Maignan=6ap1;Adrien Rabiot=1ic1;Yildiz=2im0;Vlahović=2bc1;Dybala=2cc1;McTominay=1dm1;Lukaku=6ap3;Osimhen=6kp2;Çalhanoğlu=2cc1';
 const SKIN=[['#f8d8bf','#e2ac8c'],['#eec09b','#cf9470'],['#d9a074','#b77b52'],['#b47a50','#8f5b37'],['#8d5838','#6b3f26'],['#62402b','#452a1b']];
 const HAIR={p:'#15100e',c:'#35231a',m:'#6a4327',l:'#9a7440',o:'#d9b25f',d:'#ece3c2',r:'#a0452a',g:'#8f8f95'};
 const STYLE={a:'Raspado',b:'Curto',c:'Penteado de lado',d:'Topete',e:'Cacheado curto',f:'Black power',g:'Dreads',h:'Tranças',i:'Comprido',j:'Coque',k:'Moicano',l:'Careca',m:'Entradas',n:'Cacheado volumoso',o:'Dreads curtos no topo'};
@@ -5262,7 +5272,7 @@ US:'Inter Miami 76,Los Angeles FC 74',
 MX:'Club América 76,Tigres UANL 76,Monterrey 76,Cruz Azul 76,Toluca 76,Guadalajara 74'};
 /* faixa (pior-melhor) para os demais clubes de cada país */
 const BAND={EN:[74,79],ES:[73,78],IT:[72,77],DE:[72,77],FR:[70,75],PT:[66,73],NL:[66,73],BE:[68,77],TR:[68,75],SA:[69,75],US:[67,73],MX:[68,73],AR:[68,73],GR:[66,76],UY:[62,72],CO:[63,73],CL:[62,71],EC:[62,73],PY:[62,72],PE:[60,69],BO:[58,68],VE:[58,68],EG:[62,75],MA:[62,73],TN:[61,73],DZ:[61,71],ZA:[62,74],NG:[55,65],SN:[54,64],CM:[54,63],GH:[54,63],CI:[55,65],JP:[66,73],KR:[64,73],CN:[61,72],QA:[63,74],AE:[63,74],IR:[62,73],IQ:[58,68],TH:[58,69],UZ:[58,68],CA:[58,70],CR:[58,68],HN:[55,66],PA:[54,64],GT:[55,65],SV:[53,63],JM:[53,63],TT:[52,61]};
-const P=`Mbappé 91,Haaland 91,Vinícius Júnior 89,Lamine Yamal 91,Pedri 90,Bellingham 88,Rodrygo 85,Valverde 88,Courtois 89,Militão 84,Alexander-Arnold 85,Huijsen 83,Tchouaméni 85,Camavinga 83,Arda Güler 85,Endrick 80,Rüdiger 84,Konaté 84,Carreras 82,Dumfries 83,Lunin 80,Raphinha 89,Koundé 85,Cubarsí 85,Joan García 85,Balde 83,De Jong@Barcelona 85,De Jong@PSV 77,Gavi 82,Fermín 83,Gabriel Jesus 80,João Cancelo 82,Szczesny 80,Christensen 80,Eric García 82,Adeyemi 80,Marc Bernal 79,
+const P=`Mbappé 91,Haaland 91,Vinícius Júnior 89,Lamine Yamal 91,Pedri 90,Bellingham 88,Rodrygo 85,Valverde 88,Courtois 89,Militão 84,Alexander-Arnold 85,Huijsen 83,Tchouaméni 85,Camavinga 83,Arda Güler 85,Endrick 80,Yan Diomandé 84,Rüdiger 84,Konaté 84,Carreras 82,Dumfries 83,Lunin 80,Raphinha 89,Koundé 85,Cubarsí 85,Joan García 85,Balde 83,De Jong@Barcelona 85,De Jong@PSV 77,Gavi 82,Fermín 83,Gabriel Jesus 80,João Cancelo 82,Szczesny 80,Christensen 80,Eric García 82,Adeyemi 80,Marc Bernal 79,
 Donnarumma 89,Rúben Dias 86,Gvardiol 85,Marc Guéhi 85,Enzo Fernández 85,Cherki 85,Foden 85,Doku 83,Semenyo 84,Elliot Anderson 84,Matheus Nunes 80,Aït-Nouri 81,Kovacic 81,Rico Lewis 78,Vitor Reis 77,Rulli 81,Ndiaye 81,
 Alisson 87,Van Dijk 87,Wirtz 88,Isak 87,Szoboszlai 86,Mac Allister 85,Gravenberch 85,Ekitike 84,Gakpo 83,Frimpong 83,Kerkez 82,Mamardashvili 82,Barcola 84,Chiesa 79,Ronald Araújo 82,Joe Gomez 79,Conor Bradley 79,Endo 77,
 Saka 88,Declan Rice 88,Odegaard 86,Saliba 87,Gabriel Magalhães 87,David Raya 86,Zubimendi 85,Bruno Guimarães 86,Gyökeres 85,Eze 84,Timber@Arsenal 84,Calafiori 82,Havertz 83,Madueke 81,Merino 82,Ben White 81,Ezri Konsa 82,Hincapié 82,Mosquera@Arsenal 79,Kepa 79,Lewis-Skelly 79,Tzolis 79,
@@ -5846,6 +5856,29 @@ const run=nova=>{try{if(fix(nova)){save();render()}}catch(e){console.error('ovr2
 const start0=window.start;
 if(start0)window.start=function(){const out=start0.apply(this,arguments);run(true);return out};
 let q=false;new MutationObserver(()=>{if(!q){q=true;setTimeout(()=>{q=false;if(typeof S!=='undefined'&&S&&S.ovr27!==S.year&&document.querySelector('#app section'))run()},900)}}).observe(document.getElementById('app'),{childList:true,subtree:true});
+})();
+</script>
+<script id="diom26js">
+/* Yan Diomandé no Real Madrid (contratado em 2026): entra uma vez, em carreira nova ou em andamento, sem mexer em ninguém */
+(()=>{
+const NOME='Yan Diomandé';
+function fix(){if(typeof S==='undefined'||!S||!S.teams||S.diom26||(typeof L!=='undefined'&&L))return false;
+ try{if(localStorage.getItem(key+':activeMatchRC3'))return false}catch(e){} /* espera a partida pendente terminar */
+ const todos=[...S.teams,...(S.regional890?.extras||[]),...Object.values(S.world100?.countries||{}).flatMap(c=>c.clubs||[])];
+ if(todos.some(t=>(t.players||[]).some(p=>p.name===NOME))){S.diom26=true;return true}
+ const t=todos.find(t=>t.name==='Real Madrid'&&t.players?.length);if(!t)return false;
+ let id=t.id*100+80;const usados=new Set(todos.flatMap(c=>(c.players||[]).map(p=>p.id)));while(usados.has(id))id++;
+ const anos=Math.max(0,S.year-2026),idade=20+anos;
+ const p={id,name:NOME,pos:'ATA',o:84,age:idade,fit:100,start:false,real:true,nationality:'CI',contract:S.year+5,potential:93,price:0};
+ try{trait903(p)}catch(e){}
+ try{p.price=marketValueRC4(p)||0}catch(e){}
+ if(!p.price)p.price=Math.max(0,...t.players.map(x=>x.price||0));
+ t.players.push(p);S.diom26=true;return true}
+window.cmDiom26=fix;
+const run=()=>{try{if(fix()){save();render()}}catch(e){console.error('diom26',e)}};
+const start0=window.start;
+if(start0)window.start=function(){const out=start0.apply(this,arguments);run();return out};
+let q=false;new MutationObserver(()=>{if(!q){q=true;setTimeout(()=>{q=false;if(typeof S!=='undefined'&&S&&!S.diom26)run()},900)}}).observe(document.getElementById('app'),{childList:true,subtree:true});
 })();
 </script>
 </body></html>
